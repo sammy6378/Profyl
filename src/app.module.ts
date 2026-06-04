@@ -2,9 +2,23 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
-import { MembersModule } from './members/members.module';
 import { DbModule } from './db/db.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { LogModule } from './log/log.module';
+import { AuthModule } from './auth/auth.module';
+import { ProfilesModule } from './profiles/profiles.module';
+import { ExperienceModule } from './experience/experience.module';
+import { ProjectsModule } from './projects/projects.module';
+import { SkillsModule } from './skills/skills.module';
+import { EducationModule } from './education/education.module';
+import { CertificationModule } from './certification/certification.module';
+import { ResumeModule } from './resume/resume.module';
+import { CoverletterModule } from './coverletter/coverletter.module';
+import { ApplicationsModule } from './applications/applications.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { RolesGuard } from './auth/guards/roles.guard';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -12,11 +26,44 @@ import { DbModule } from './db/db.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    UsersModule,
-    MembersModule,
     DbModule,
+    ThrottlerModule.forRoot([
+      {
+        name: 'short',
+        ttl: 1000,
+        limit: 3,
+      },
+      {
+        name: 'long',
+        ttl: 60 * 1000,
+        limit: 10,
+      },
+    ]),
+    LogModule,
+    AuthModule,
+    ProfilesModule,
+    ExperienceModule,
+    ProjectsModule,
+    SkillsModule,
+    EducationModule,
+    CertificationModule,
+    ResumeModule,
+    CoverletterModule,
+    ApplicationsModule,
+    AnalyticsModule,
+    MailModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {}
