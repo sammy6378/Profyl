@@ -8,6 +8,8 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '../generated/client';
 import { DbService } from '../db/db.service';
+import { MailService } from '../mail/mail.service';
+import { Role } from '../../@types/user';
 
 interface decodedToken {
   id: string;
@@ -24,6 +26,7 @@ export class AuthService {
   constructor(
     private readonly dbService: DbService,
     private jwtService: JwtService,
+    private mailService: MailService,
     private readonly configService: ConfigService,
   ) {}
 
@@ -131,9 +134,19 @@ export class AuthService {
         createAuthDto.role || 'USER',
       );
 
+    // send otp to email
+    await this.mailService.sendEmail({
+      recipients: createAuthDto.email,
+      subject: 'Profyl Account Activation',
+      template: 'activation-email',
+      context: {
+        activationCode,
+        email: createAuthDto.email,
+      },
+    });
+
     return {
       activationToken,
-      activationCode,
       message: `Activation code sent to ${createAuthDto.email}`,
     };
   }
@@ -146,9 +159,13 @@ export class AuthService {
   }) {
     try {
       // verify the token
-      const decoded = this.jwtService.verify(activateUserDto.activation_token, {
+      const decoded = this.jwtService.verify<{
+        email: string;
+        role: string;
+        activationCode: string;
+      }>(activateUserDto.activation_token, {
         secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
-      }) as { email: string; role: string; activationCode: string };
+      });
 
       if (activateUserDto.activation_code !== decoded.activationCode) {
         throw new UnauthorizedException('Invalid activation code');
@@ -162,7 +179,7 @@ export class AuthService {
         data: {
           email: decoded.email,
           password: hashedPassword,
-          role: (decoded.role || 'USER') as any,
+          role: (decoded.role || 'USER') as Role,
         },
       });
 

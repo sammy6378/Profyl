@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { EjsAdapter } from '@nestjs-modules/mailer/dist/adapters/ejs.adapter';
+import { EjsAdapter } from '@nestjs-modules/mailer/adapters/ejs.adapter';
 import { join } from 'path';
 import { MailService } from './mail.service';
 
@@ -14,26 +14,30 @@ import { MailService } from './mail.service';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        const smtpPort = configService.get<number>('SMTP_PORT');
-        const isSecure = smtpPort === 465;
-        const requireTLS = smtpPort === 587;
+        const smtpPort = configService.getOrThrow<number>('SMTP_PORT');
+        const smtpHost =
+          configService.get<string>('SMTP_SERVER') ||
+          configService.getOrThrow<string>('SMTP_HOST');
+        const smtpUser = configService.getOrThrow<string>('SMTP_LOGIN');
+        const smtpPass = configService.getOrThrow<string>('SMTP_PASSWORD');
+        const fromEmail = configService.get<string>('SMTP_EMAIL') || smtpUser;
 
         return {
           transport: {
-            host: configService.getOrThrow<string>('SMTP_HOST'),
+            host: smtpHost,
             port: smtpPort,
-            secure: isSecure, // true for 465, false for 587
-            requireTLS: requireTLS, // true for 587, false for 465
+            secure: smtpPort === 465,
+            requireTLS: smtpPort === 587,
             auth: {
-              user: configService.getOrThrow<string>('SMTP_USER'),
-              pass: configService.getOrThrow<string>('SMTP_PASS'),
+              user: smtpUser,
+              pass: smtpPass,
             },
             tls: {
               rejectUnauthorized: false, // optional: for dev, remove for prod if possible
             },
           },
           defaults: {
-            from: `Profyl <${configService.get<string>('SMTP_USER')}>`,
+            from: `Profyl <${fromEmail}>`,
           },
           template: {
             dir: join(__dirname, 'templates'),

@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { JwtModule } from '@nestjs/jwt';
 import { AtStrategy } from './strategies/at.strategy';
 import { DbModule } from '../db/db.module';
+import { MailService } from '../mail/mail.service';
 
 @Module({
   imports: [
@@ -13,6 +14,6 @@ import { DbModule } from '../db/db.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AtStrategy],
+  providers: [AuthService, MailService, AtStrategy],
 })
 export class AuthModule {}
