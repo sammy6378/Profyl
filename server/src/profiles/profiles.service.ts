@@ -14,6 +14,14 @@ export class ProfilesService {
     return this.dbService.profile.findMany();
   }
 
+  getProfileByAuthId(authId: string) {
+    return this.dbService.profile.findUnique({
+      where: {
+        auth_id: authId,
+      },
+    });
+  }
+
   getProfile(id: string) {
     return this.dbService.profile.findUnique({
       where: {

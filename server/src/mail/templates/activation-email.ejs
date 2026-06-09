@@ -6,6 +6,58 @@
     <title>Profyl</title>
 </head>
 <body>
-    
+    <%- include('email-header') %>
+
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#0f172a;">
+    <tr>
+      <td style="padding-bottom:18px">
+        <h1 style="margin:0;font-size:20px;line-height:1.2;color:#0f172a;font-weight:700">Activate your Profyl account</h1>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding-bottom:14px;color:#334155;font-size:14px;line-height:1.5">
+        Hi <strong><%= email %></strong>,
+        <div style="margin-top:8px;">
+          Use the following one-time code to complete your account activation. This code will expire in 5mins.
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:18px 0;text-align:center">
+        <div style="display:inline-block;padding:14px 20px;border-radius:8px;background:#0ea5a4;color:#fff;font-weight:700;font-size:18px;letter-spacing:2px">
+          <%= activationCode %>
+        </div>
+      </td>
+    </tr>
+
+    <!-- <% if (typeof activationToken !== 'undefined' && activationToken) { %>
+    <tr>
+      <td style="padding-top:8px;padding-bottom:18px;text-align:center">
+        <a href="<%= (process.env.FRONTEND_URL || 'https://app.profyl.example') %>/verify-otp?token=<%= encodeURIComponent(activationToken) %>" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:600">
+          Verify & Set Password
+        </a>
+      </td>
+    </tr>
+    <% } %>
+
+    <tr>
+      <td style="padding-top:8px;color:#94a3b8;font-size:12px">
+        Or paste this link into your browser:
+        <div style="word-break:break-all;margin-top:6px;color:#475569;font-size:13px">
+          <%= (process.env.FRONTEND_URL || 'https://app.profyl.example') %>/verify-otp<% if (typeof activationToken !== 'undefined' && activationToken) { %>?token=<%= encodeURIComponent(activationToken) %><% } %>
+        </div>
+      </td>
+    </tr> -->
+
+    <tr>
+      <td style="padding-top:18px;color:#475569;font-size:13px;line-height:1.5">
+        If you didn't request this, ignore this message and no changes will be made.
+      </td>
+    </tr>
+  </table>
+
+<%- include('email-footer') %>
 </body>
 </html>

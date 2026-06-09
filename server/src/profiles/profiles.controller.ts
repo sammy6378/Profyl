@@ -28,6 +28,11 @@ export class ProfilesController {
     return await this.profilesService.getProfiles();
   }
 
+  @Get('auth/:authId')
+  async getProfileByAuthId(@Param('authId') authId: string) {
+    return await this.profilesService.getProfileByAuthId(authId);
+  }
+
   @Get(':id')
   async getProfile(@Param('id') id: string) {
     return await this.profilesService.getProfile(id);

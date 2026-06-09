@@ -73,7 +73,7 @@ export const resetPasswordSchema = Z.object({
 }).strict();
 
 export const activateUserSchema = Z.object({
-  activation_token: Z.string().uuid(),
+  activation_token: Z.string(),
   activation_code: Z.string().min(1),
   password: Z.string().min(6).regex(passwordRegex),
 }).strict();
@@ -100,7 +100,7 @@ export const profileSchema = Z.object({
   phone: Z.string().min(1),
   location: Z.string().min(1),
   bio: Z.string().min(1),
-  avatar_url: urlSchema,
+  avatar_url: urlSchema.optional(),
   social_links: Z.record(Z.string(), Z.string()).optional(),
 }).strict();
 
@@ -117,7 +117,7 @@ export const projectSchema = Z.object({
   profile_id: uuidSchema,
   title: Z.string().min(1),
   description: Z.string().min(1),
-  thumbnail: urlSchema,
+  thumbnail: urlSchema.optional(),
   github_url: urlSchema,
   live_url: urlSchema,
 }).strict();

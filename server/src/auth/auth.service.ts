@@ -101,12 +101,14 @@ export class AuthService {
     return await Bcrypt.hash(password, salt);
   }
 
-  // create 4 digit verification code
+  // create 6 digit verification code
   private createVerificationCode(
     email: string,
     role: string,
   ): IActivationToken {
-    const activationCode = Math.floor(Math.random() * 9000 + 1000).toString(); // 4-digit code
+    const activationCode = Math.floor(
+      Math.random() * 900000 + 100000,
+    ).toString(); // 6-digit code
     const token = this.jwtService.sign(
       { email, role, activationCode },
       {
@@ -225,6 +227,7 @@ export class AuthService {
         refresh_token,
       },
       user: {
+        email: user.email,
         userId: user.id,
         role: user.role,
       },
