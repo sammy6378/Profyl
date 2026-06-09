@@ -9,6 +9,8 @@ import DashboardLayout from "./dashboard/Layout";
 import ProfilePage from "./dashboard/Profile";
 import ResumePage from "./dashboard/Resume";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import Dash from "./dashboard";
+import ResumeEditorPage from "./dashboard/ResumeEditor";
 
 function App() {
   return (
@@ -29,8 +31,10 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Landing />} />
+        <Route index element={<Dash />} />
         <Route path="resumes" element={<ResumePage />} />
+        <Route path="resumes/new" element={<ResumeEditorPage />} />
+        <Route path="resumes/:resumeId" element={<ResumeEditorPage />} />
         <Route path="cvs" element={<Signin />} />
         <Route path="applications" element={<Signin />} />
         <Route path="analytics" element={<Signin />} />

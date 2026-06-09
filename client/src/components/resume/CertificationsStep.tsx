@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState, ResumeStepLayout, SavedItem } from "./ResumeStepLayout";
+import { formatDate } from "@/utils/date-helpers";
 
 type CertificationFormValues = Omit<CreateCertificationPayload, "profile_id">;
 
@@ -39,7 +40,10 @@ export function CertificationsStep({ isLast, onBack, onNext, profileId }: StepPr
       onBack={onBack}
       onNext={onNext}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 md:grid-cols-2">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid gap-4 md:grid-cols-2"
+      >
         <Field label="Title" id="cert-title">
           <Input id="cert-title" {...register("title", { required: true })} />
         </Field>
@@ -47,10 +51,20 @@ export function CertificationsStep({ isLast, onBack, onNext, profileId }: StepPr
           <Input id="cert-issuer" {...register("issuer", { required: true })} />
         </Field>
         <Field label="Issue date" id="cert-date">
-          <Input id="cert-date" type="date" {...register("issue_date", { required: true })} />
+          <Input
+            id="cert-date"
+            type="date"
+            {...register("issue_date", { required: true })}
+          />
         </Field>
         <Field label="Credential URL" id="cert-url">
-          <Input id="cert-url" placeholder="https://..." {...register("credential_url", { required: true })} />
+          <Input
+            id="cert-url"
+            placeholder="https://..."
+            {...register("credential_url", {
+              setValueAs: (value) => value?.trim() || undefined,
+            })}
+          />
         </Field>
         <div className="md:col-span-2">
           <Button type="submit" disabled={createCertification.isPending}>
@@ -62,15 +76,27 @@ export function CertificationsStep({ isLast, onBack, onNext, profileId }: StepPr
 
       <div className="space-y-2">
         {isLoading && <EmptyState>Loading certifications...</EmptyState>}
-        {!isLoading && certifications.length === 0 && <EmptyState>No certifications added yet.</EmptyState>}
+        {!isLoading && certifications.length === 0 && (
+          <EmptyState>No certifications added yet.</EmptyState>
+        )}
         {certifications.map((certification) => (
           <SavedItem key={certification.id}>
             <div>
               <p className="font-medium">{certification.title}</p>
-              <p className="text-sm text-muted-foreground">{certification.issuer}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{certification.issue_date}</p>
+              <p className="text-sm text-muted-foreground">
+                {certification.issuer}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {formatDate(certification.issue_date)}
+              </p>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete certification" onClick={() => deleteCertification.mutate(certification.id)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete certification"
+              onClick={() => deleteCertification.mutate(certification.id)}
+            >
               <Trash2 size={14} />
             </Button>
           </SavedItem>

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, ResumeStepLayout, SavedItem } from "./ResumeStepLayout";
+import { formatDate } from "@/utils/date-helpers";
 
 type ExperienceFormValues = Omit<CreateExperiencePayload, "profile_id">;
 
@@ -42,22 +43,39 @@ export function ExperienceStep({ onBack, onNext, profileId }: StepProps) {
       onBack={onBack}
       onNext={onNext}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 md:grid-cols-2">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid gap-4 md:grid-cols-2"
+      >
         <Field label="Company" id="experience-company">
-          <Input id="experience-company" {...register("company_name", { required: true })} />
+          <Input
+            id="experience-company"
+            {...register("company_name", { required: true })}
+          />
         </Field>
         <Field label="Position" id="experience-position">
-          <Input id="experience-position" {...register("position", { required: true })} />
+          <Input
+            id="experience-position"
+            {...register("position", { required: true })}
+          />
         </Field>
         <Field label="Start date" id="experience-start">
-          <Input id="experience-start" type="date" {...register("start_date", { required: true })} />
+          <Input
+            id="experience-start"
+            type="date"
+            {...register("start_date", { required: true })}
+          />
         </Field>
         <Field label="End date" id="experience-end">
           <Input id="experience-end" type="date" {...register("end_date")} />
         </Field>
         <div className="md:col-span-2">
           <Field label="Description" id="experience-description">
-            <Textarea id="experience-description" rows={4} {...register("description", { required: true })} />
+            <Textarea
+              id="experience-description"
+              rows={4}
+              {...register("description", { required: true })}
+            />
           </Field>
         </div>
         <div className="md:col-span-2">
@@ -70,17 +88,28 @@ export function ExperienceStep({ onBack, onNext, profileId }: StepProps) {
 
       <div className="space-y-2">
         {isLoading && <EmptyState>Loading experience...</EmptyState>}
-        {!isLoading && experience.length === 0 && <EmptyState>No experience added yet.</EmptyState>}
+        {!isLoading && experience.length === 0 && (
+          <EmptyState>No experience added yet.</EmptyState>
+        )}
         {experience.map((item) => (
           <SavedItem key={item.id}>
             <div>
               <p className="font-medium">{item.position}</p>
-              <p className="text-sm text-muted-foreground">{item.company_name}</p>
+              <p className="text-sm text-muted-foreground">
+                {item.company_name}
+              </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {item.start_date} - {item.end_date ?? "Present"}
+                {formatDate(item.start_date)} -{" "}
+                {item.end_date ? formatDate(item.end_date) : "Present"}
               </p>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete experience" onClick={() => deleteExperience.mutate(item.id)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete experience"
+              onClick={() => deleteExperience.mutate(item.id)}
+            >
               <Trash2 size={14} />
             </Button>
           </SavedItem>

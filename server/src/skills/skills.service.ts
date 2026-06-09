@@ -13,7 +13,8 @@ export class SkillsService {
   }
 
   async findAll() {
-    return await this.dbService.skill.findMany();
+    const skills = await this.dbService.skill.findMany();
+    return skills;
   }
 
   async findOne(id: string) {

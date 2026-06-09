@@ -109,8 +109,8 @@ export function Signup() {
 
             <div className="text-right">
               <span>
-                Already signed up? {" "}
-                <Link to="/sigin" className="text-blue-500">
+                Already signed up?{" "}
+                <Link to="/signin" className="text-blue-500">
                   SignIn
                 </Link>
               </span>

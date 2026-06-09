@@ -17,7 +17,6 @@ import { ProfileEditForm } from "./Profile";
 
 function getInitials(name?: string) {
   if (!name) return "?";
-
   return name
     .split(" ")
     .filter(Boolean)
@@ -27,34 +26,23 @@ function getInitials(name?: string) {
 }
 
 export default function DashboardLayout() {
-  const [dismissed, setDismissed] = useState(false);
-
   const [collapsed, setCollapsed] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   const user = useAuthStore((state) => state.user);
 
-  const {
-    data: profile,
-    isSuccess,
-  } = useProfileByAuthIdQuery(user?.userId, {
+  const { data: profile, isSuccess } = useProfileByAuthIdQuery(user?.userId, {
     enabled: Boolean(user?.userId),
   });
+  
+  const profileMissing = isSuccess && profile === null;
 
- const profileMissing = isSuccess && profile === undefined;
-
- const showProfileDialog = !!user?.userId && profileMissing && !dismissed;
+  const profileDialogOpen =
+    Boolean(user?.userId) && profileMissing && !dismissed;
 
   const displayName = profile
     ? `${profile.first_name} ${profile.last_name}`
     : (user?.email ?? "User");
-
-  const avatarContent = profile?.avatar_url ? (
-    <AvatarImage src={profile.avatar_url} />
-  ) : (
-    <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-      {getInitials(displayName)}
-    </AvatarFallback>
-  );
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -68,11 +56,6 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex flex-col text-right text-xs text-muted-foreground">
-              <span className="truncate">{user?.email ?? "Not signed in"}</span>
-              <span className="truncate">{user?.userId ?? ""}</span>
-            </div>
-
             <Button
               variant="ghost"
               size="icon"
@@ -83,7 +66,13 @@ export default function DashboardLayout() {
             </Button>
 
             <Avatar className="h-8 w-8 ring-2 ring-primary/20 cursor-pointer">
-              {avatarContent}
+              {profile?.avatar_url ? (
+                <AvatarImage src={profile.avatar_url} />
+              ) : (
+                <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
+                  {getInitials(displayName)}
+                </AvatarFallback>
+              )}
             </Avatar>
           </div>
         </header>
@@ -93,29 +82,37 @@ export default function DashboardLayout() {
         </main>
       </div>
 
+      {/* PROFILE SETUP DIALOG */}
       <Dialog
-        open={showProfileDialog}
+        open={profileDialogOpen}
         onOpenChange={(open) => {
-          if (!open) {
-            setDismissed(true);
-          }
+          if (!open) setDismissed(true);
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent
+          className="sm:max-w-2xl max-w-[95vw] w-full"
+          onEscapeKeyDown={(e) => {
+            if (profileMissing) e.preventDefault();
+          }}
+          onInteractOutside={(e) => {
+            if (profileMissing) e.preventDefault();
+          }}
+        >
           <DialogHeader>
-            <DialogTitle>Create your profile</DialogTitle>
-
+            <DialogTitle>Welcome — set up your profile</DialogTitle>
             <DialogDescription>
-              Complete your dashboard profile so the sidebar and topbar can show
-              your professional details.
+              Tell us about yourself. This becomes your master identity across
+              all your resumes.
             </DialogDescription>
           </DialogHeader>
 
-          <ProfileEditForm
-            authId={user?.userId}
-            onCancel={() => setDismissed(true)}
-            onSaved={() => setDismissed(true)}
-          />
+          <div className="w-full overflow-y-auto max-h-[calc(90vh-120px)] p-4">
+            <ProfileEditForm
+              authId={user?.userId}
+              onCancel={() => setDismissed(true)}
+              onSaved={() => setDismissed(true)}
+            />
+          </div>
         </DialogContent>
       </Dialog>
     </div>

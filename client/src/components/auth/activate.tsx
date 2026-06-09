@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { CheckCircle, LockKeyhole } from "lucide-react";
+import { CheckCircle, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
@@ -24,22 +24,58 @@ export function Activate() {
     password: "",
     confirmPassword: "",
   });
+
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<ActivateErrors>({});
   const [isActivated, setIsActivated] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
+
   const state = location.state as {
     activationToken: string;
     email: string;
   } | null;
-  const activationToken = state?.activationToken;
 
-  function updateField(field: keyof ActivateValues, value: string) {
-    setValues((current) => ({ ...current, [field]: value }));
+  /**
+   * Get activation token from router state OR localStorage
+   * (pure function, no React state needed)
+   */
+  function getActivationToken() {
+    if (state?.activationToken) return state.activationToken;
+
+    const stored = localStorage.getItem("profyl_activation");
+    if (!stored) return null;
+
+    try {
+      return JSON.parse(stored)?.activationToken ?? null;
+    } catch {
+      localStorage.removeItem("profyl_activation");
+      return null;
+    }
   }
 
+  const activationToken = getActivationToken();
+
+  /**
+   * Update form fields
+   */
+  function updateField(field: keyof ActivateValues, value: string) {
+    setValues((current) => ({
+      ...current,
+      [field]: value,
+    }));
+  }
+
+  /**
+   * Submit handler
+   */
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     const result = activateSchema.safeParse(values);
 
     if (!result.success) {
@@ -48,18 +84,38 @@ export function Activate() {
       return;
     }
 
-    if (!activationToken) return;
+    const token = activationToken;
 
-    await authService.activate({
-      activation_code: result.data.otp,
-      activation_token: activationToken,
-      password: result.data.password,
-    });
+    if (!token) {
+      setErrors({
+        otp: "Activation token is missing. Restart activation or request a new OTP.",
+      });
+      return;
+    }
 
-    setErrors({});
-    setIsActivated(true);
-    // navigate on dashboard or signin
-    navigate("/signin");
+    try {
+      setLoading(true);
+
+      await authService.activate({
+        activation_code: result.data.otp,
+        activation_token: token,
+        password: result.data.password,
+      });
+
+      setErrors({});
+      setIsActivated(true);
+
+      localStorage.removeItem("profyl_activation");
+
+      navigate("/signin");
+    } catch (error) {
+      // future retry logic will go here
+      setErrors({
+        otp: "Activation failed. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -79,16 +135,6 @@ export function Activate() {
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-            {/* <AuthInput
-            error={errors.email}
-            inputMode="email"
-            label="Email"
-            name="email"
-            placeholder="you@example.com"
-            type="email"
-            value={values.email}
-            onChange={(value) => updateField("email", value)}
-          /> */}
             <AuthInput
               error={errors.otp}
               inputMode="numeric"
@@ -99,24 +145,56 @@ export function Activate() {
               value={values.otp}
               onChange={(value) => updateField("otp", value)}
             />
-            <AuthInput
-              error={errors.password}
-              label="Password"
-              name="password"
-              placeholder="Create a password"
-              type="password"
-              value={values.password}
-              onChange={(value) => updateField("password", value)}
-            />
-            <AuthInput
-              error={errors.confirmPassword}
-              label="Confirm password"
-              name="confirmPassword"
-              placeholder="Repeat password"
-              type="password"
-              value={values.confirmPassword}
-              onChange={(value) => updateField("confirmPassword", value)}
-            />
+            <div className="relative">
+              <AuthInput
+                error={errors.password}
+                label="Password"
+                name="password"
+                placeholder="Create a password"
+                type={showPassword ? "text" : "password"}
+                value={values.password}
+                onChange={(value) => updateField("password", value)}
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-[3.35rem] text-muted-foreground"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff className="size-5" />
+                ) : (
+                  <Eye className="size-5" />
+                )}
+              </button>
+            </div>
+            <div className="relative">
+              <AuthInput
+                error={errors.confirmPassword}
+                label="Confirm password"
+                name="confirmPassword"
+                placeholder="Repeat password"
+                type={showConfirmPassword ? "text" : "password"}
+                value={values.confirmPassword}
+                onChange={(value) => updateField("confirmPassword", value)}
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-[3.35rem] text-muted-foreground"
+                onClick={() => setShowConfirmPassword((current) => !current)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+              >
+                {showConfirmPassword ? (
+                  <EyeOff className="size-5" />
+                ) : (
+                  <Eye className="size-5" />
+                )}
+              </button>
+            </div>
 
             {isActivated ? (
               <div className="flex items-center gap-2 rounded-lg border border-profyl-teal/25 bg-profyl-teal/10 px-3 py-2 text-sm font-medium text-emerald-800">
@@ -125,8 +203,14 @@ export function Activate() {
               </div>
             ) : null}
 
-            <Button className="w-full" size="xl" type="submit" variant="brand">
-              Activate and save password
+            <Button
+              className="w-full"
+              size="xl"
+              type="submit"
+              disabled={loading}
+              variant="brand"
+            >
+              {loading ? "verifying" : "Verify"}
             </Button>
           </form>
         </CardContent>

@@ -15,11 +15,16 @@ export class ProfilesService {
   }
 
   getProfileByAuthId(authId: string) {
-    return this.dbService.profile.findUnique({
+    if (!authId) {
+      return null;
+    }
+    const profile = this.dbService.profile.findUnique({
       where: {
         auth_id: authId,
       },
     });
+
+    return profile ?? null;
   }
 
   getProfile(id: string) {

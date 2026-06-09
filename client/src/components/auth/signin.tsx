@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -25,6 +25,7 @@ export function Signin() {
     password: "",
   });
   const [errors, setErrors] = useState<SigninErrors>({});
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -110,17 +111,31 @@ export function Signin() {
 
             <label className="block">
               <span className="text-sm font-semibold">Password</span>
-              <input
-                className="mt-2 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none transition focus:border-profyl-violet focus:ring-3 focus:ring-profyl-violet/15"
-                name="password"
-                placeholder="Your password"
-                type="password"
-                value={values.password}
-                onChange={(event) =>
-                  updateField("password", event.currentTarget.value)
-                }
-                aria-invalid={Boolean(errors.password)}
-              />
+              <div className="relative">
+                <input
+                  className="mt-2 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none transition focus:border-profyl-violet focus:ring-3 focus:ring-profyl-violet/15"
+                  name="password"
+                  placeholder="Your password"
+                  type={showPassword ? "text" : "password"}
+                  value={values.password}
+                  onChange={(event) =>
+                    updateField("password", event.currentTarget.value)
+                  }
+                  aria-invalid={Boolean(errors.password)}
+                />
+                <button
+                  type="button"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-5" />
+                  ) : (
+                    <Eye className="size-5" />
+                  )}
+                </button>
+              </div>
               {errors.password ? (
                 <span className="mt-1 block text-xs font-medium text-destructive">
                   {errors.password}
@@ -147,11 +162,13 @@ export function Signin() {
 
             {/* no account */}
             <div className="text-right">
-              <span>Don't have an account? {" "}
-                <Link to="/signup" className="text-blue-500">SignUp</Link>
+              <span>
+                Don't have an account?{" "}
+                <Link to="/signup" className="text-blue-500">
+                  SignUp
+                </Link>
               </span>
             </div>
-
           </form>
         </CardContent>
       </Card>

@@ -43,7 +43,7 @@ export const validateQuery = <T>(schema: Z.ZodSchema<T>, query: unknown): T => {
 };
 
 // password regex
-export const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+export const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
 
 // email regex
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -80,14 +80,17 @@ export const activateUserSchema = Z.object({
 
 // helper schemas
 const uuidSchema = Z.string().uuid();
-const dateStringSchema = Z.string().refine(
-  (value) => !Number.isNaN(Date.parse(value)),
-  {
-    message: 'Invalid ISO date string',
-  },
-);
 
-const urlSchema = Z.string().url();
+const dateStringSchema = Z.string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), {
+    message: 'Invalid date',
+  })
+  .transform((value) => new Date(value));
+
+const urlSchema = Z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  Z.string().url().optional(),
+);
 const slugSchema = Z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
   message: 'Slug must be lowercase alphanumeric and may include dashes',
 });
@@ -99,7 +102,7 @@ export const profileSchema = Z.object({
   title: Z.string().min(1),
   phone: Z.string().min(1),
   location: Z.string().min(1),
-  bio: Z.string().min(1),
+  bio: Z.string().min(1).optional(),
   avatar_url: urlSchema.optional(),
   social_links: Z.record(Z.string(), Z.string()).optional(),
 }).strict();
@@ -146,14 +149,14 @@ export const certificationSchema = Z.object({
   title: Z.string().min(1),
   issuer: Z.string().min(1),
   issue_date: dateStringSchema,
-  credential_url: urlSchema,
+  credential_url: urlSchema.optional(),
 }).strict();
 
 export const resumeSchema = Z.object({
   profile_id: uuidSchema,
   name: Z.string().min(1),
   slug: slugSchema,
-  headline: Z.string().min(1),
+  headline: Z.string().min(1).optional(),
   summary_override: Z.string().min(1),
   visibility: Z.enum(['PUBLIC', 'PRIVATE']),
 }).strict();

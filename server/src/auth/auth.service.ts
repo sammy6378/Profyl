@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -127,7 +128,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new NotFoundException('User already exists');
+      throw new ConflictException('User already exists');
     }
 
     const { token: activationToken, activationCode } =

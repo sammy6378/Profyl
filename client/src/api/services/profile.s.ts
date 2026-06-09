@@ -26,9 +26,9 @@ export type CreateProfilePayload = {
   auth_id: string;
   first_name: string;
   last_name: string;
-  title?: string;
-  phone?: string;
-  location?: string;
+  title: string;
+  phone: string;
+  location: string;
   bio?: string;
   avatar_url?: string;
   social_links?: Record<string, unknown> | null;
@@ -131,19 +131,25 @@ export function useProfileByAuthIdQuery(
   authId?: string,
   options?: { enabled?: boolean },
 ) {
-  return useQuery<Profile | undefined>({
+  return useQuery<Profile | null>({
     queryKey: ["profile", "auth", authId],
+
     queryFn: async () => {
-      if (!authId) throw new Error("Auth id is required");
+      if (!authId) return null;
+
       try {
-        return await profileService.getProfileByAuthId(authId);
+        const profile = await profileService.getProfileByAuthId(authId);
+
+        // 🔥 IMPORTANT: normalize undefined → null
+        return profile ?? null;
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) {
-          return undefined;
+          return null;
         }
         throw error;
       }
     },
+
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: Boolean(authId) && (options?.enabled ?? true),

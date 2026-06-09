@@ -6,7 +6,6 @@ import {
   useProfileQuery,
   useUpdateProfileMutation,
   type CreateProfilePayload,
-  type UpdateProfilePayload,
 } from "@/api/services/profile.s";
 import { useAuthStore } from "@/api/store/store";
 import { Button } from "@/components/ui/button";
@@ -165,16 +164,31 @@ export function ProfileEditForm({
   const updateMutation = useUpdateProfileMutation();
 
   const onSubmit = async (values: FormValues) => {
-    const payload: UpdateProfilePayload = {
+    // Build social_links object
+    const social_links: Record<string, string> = {};
+    if (values.github?.trim()) social_links.github = values.github.trim();
+    if (values.linkedin?.trim()) social_links.linkedin = values.linkedin.trim();
+    if (values.twitter?.trim()) social_links.twitter = values.twitter.trim();
+    if (values.website?.trim()) social_links.website = values.website.trim();
+
+    // Build payload with only defined values
+    const payload: any = {
       first_name: values.first_name,
       last_name: values.last_name,
-      title: values.title || undefined,
-      phone: values.phone || undefined,
-      location: values.location || undefined,
-      bio: values.bio || undefined,
-      avatar_url: values.avatar_url || undefined,
-      social_links: Object.keys(socials).length ? socials : null,
+      title: values.title,
+      phone: values.phone,
+      location: values.location
     };
+
+    // Only add optional fields if they have values
+    if (values.bio?.trim()) payload.bio = values.bio.trim();
+    if (values.avatar_url?.trim())
+      payload.avatar_url = values.avatar_url.trim();
+
+    // Add social_links if there are any
+    if (Object.keys(social_links).length > 0) {
+      payload.social_links = social_links;
+    }
 
     try {
       if (isNew) {
@@ -189,7 +203,8 @@ export function ProfileEditForm({
       }
       toast.success("Profile saved successfully");
       onSaved();
-    } catch {
+    } catch (error) {
+      console.error("Save error:", error);
       toast.error("Failed to save profile. Please try again.");
     }
   };
@@ -278,7 +293,7 @@ export function ProfileEditForm({
               htmlFor="title"
               className="text-xs text-muted-foreground mb-1 block"
             >
-              Professional title
+              Professional title<span className="text-destructive">*</span>
             </Label>
             <Input
               id="title"
@@ -319,7 +334,7 @@ export function ProfileEditForm({
               htmlFor="phone"
               className="text-xs text-muted-foreground mb-1 block"
             >
-              Phone
+              Phone<span className="text-destructive">*</span>
             </Label>
             <Input
               id="phone"
@@ -333,7 +348,7 @@ export function ProfileEditForm({
               htmlFor="location"
               className="text-xs text-muted-foreground mb-1 block"
             >
-              Location
+              Location<span className="text-destructive">*</span>
             </Label>
             <Input
               id="location"
@@ -398,7 +413,7 @@ export function ProfileEditForm({
           type="submit"
           size="sm"
           disabled={updateMutation.isPending || !isDirty}
-          className="min-w-[110px]"
+          className="min-w-27.5"
         >
           {updateMutation.isPending ? (
             <span className="flex items-center gap-1.5">
@@ -427,9 +442,9 @@ function ProfileView({
   return (
     <div className="space-y-5">
       {/* Hero card */}
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden py-0">
         {/* Decorative header strip */}
-        <div className="h-20 bg-gradient-to-r from-primary/20 via-primary/10 to-accent/20 relative">
+        <div className="h-20 bg-linear-to-r from-primary/20 via-primary/10 to-accent/20 relative">
           <div
             className="absolute inset-0 opacity-30"
             style={{
@@ -556,7 +571,7 @@ export default function ProfilePage() {
     enabled: Boolean(user?.userId),
   });
 
-  const showForm = editing || profile === undefined;
+  const showForm = editing || profile === null;
 
   if (isLoading) return <ProfileSkeleton />;
 
@@ -617,13 +632,13 @@ export default function ProfilePage() {
 
       {showForm ? (
         <ProfileEditForm
-          profile={profile}
+          profile={profile ?? undefined}
           authId={user.userId}
           onCancel={() => setEditing(false)}
           onSaved={() => setEditing(false)}
         />
       ) : (
-        <ProfileView profile={profile!} />
+        profile && <ProfileView profile={profile} />
       )}
     </div>
   );

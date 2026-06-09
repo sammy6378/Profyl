@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState, ResumeStepLayout, SavedItem } from "./ResumeStepLayout";
+import { formatDate } from "@/utils/date-helpers";
 
 type EducationFormValues = Omit<CreateEducationPayload, "profile_id">;
 
@@ -34,6 +35,7 @@ export function EducationStep({ onBack, onNext, profileId }: StepProps) {
   });
 
   const onSubmit = async (values: EducationFormValues) => {
+    console.log(values,profileId);
     await createEducation.mutateAsync({
       ...values,
       end_date: values.end_date || null,
@@ -49,19 +51,36 @@ export function EducationStep({ onBack, onNext, profileId }: StepProps) {
       onBack={onBack}
       onNext={onNext}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 md:grid-cols-2">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid gap-4 md:grid-cols-2"
+      >
         <Field label="Institution" id="education-institution">
-          <Input id="education-institution" {...register("institution", { required: true })} />
+          <Input
+            id="education-institution"
+            {...register("institution", { required: true })}
+          />
         </Field>
         <Field label="Degree" id="education-degree">
-          <Input id="education-degree" placeholder="BSc, Diploma, Certificate" {...register("degree", { required: true })} />
+          <Input
+            id="education-degree"
+            placeholder="BSc, Diploma, Certificate"
+            {...register("degree", { required: true })}
+          />
         </Field>
         <Field label="Field of study" id="education-field">
-          <Input id="education-field" {...register("field_of_study", { required: true })} />
+          <Input
+            id="education-field"
+            {...register("field_of_study", { required: true })}
+          />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Start date" id="education-start">
-            <Input id="education-start" type="date" {...register("start_date", { required: true })} />
+            <Input
+              id="education-start"
+              type="date"
+              {...register("start_date", { required: true })}
+            />
           </Field>
           <Field label="End date" id="education-end">
             <Input id="education-end" type="date" {...register("end_date")} />
@@ -77,7 +96,9 @@ export function EducationStep({ onBack, onNext, profileId }: StepProps) {
 
       <div className="space-y-2">
         {isLoading && <EmptyState>Loading education...</EmptyState>}
-        {!isLoading && education.length === 0 && <EmptyState>No education added yet.</EmptyState>}
+        {!isLoading && education.length === 0 && (
+          <EmptyState>No education added yet.</EmptyState>
+        )}
         {education.map((item) => (
           <SavedItem key={item.id}>
             <div>
@@ -86,10 +107,17 @@ export function EducationStep({ onBack, onNext, profileId }: StepProps) {
                 {item.degree} in {item.field_of_study}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {item.start_date} - {item.end_date ?? "Present"}
+                {formatDate(item.start_date)} -{" "}
+                {item.end_date ? formatDate(item.end_date) : "Present"}
               </p>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete education" onClick={() => deleteEducation.mutate(item.id)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete education"
+              onClick={() => deleteEducation.mutate(item.id)}
+            >
               <Trash2 size={14} />
             </Button>
           </SavedItem>
