@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 export type CoverLetter = {
   id: string;
   profile_id: string;
+  resume_id: string;
   title: string;
   company: string;
   role: string;
@@ -18,6 +19,7 @@ export type CoverLetter = {
 
 export type CreateCoverLetterPayload = {
   profile_id: string;
+  resume_id: string;
   title: string;
   company: string;
   role: string;
@@ -29,6 +31,10 @@ export type UpdateCoverLetterPayload = Partial<CreateCoverLetterPayload>;
 export const coverletterService = {
   getCoverLetters() {
     return getRequest<CoverLetter[]>("coverletter");
+  },
+
+  getPublicCoverLetter(slug: string){
+    return getRequest<CoverLetter>(`coverletter/${slug}`)
   },
 
   getCoverLetter(id: string) {
@@ -64,6 +70,22 @@ export function useCoverLettersQuery(options?: { enabled?: boolean }) {
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function usePublicCoverLetterQuery(
+  slug?: string,
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: ["public-coverletter", slug],
+    queryFn: async () => {
+      if (!slug) throw new Error("Cover letter slug is required");
+      return coverletterService.getPublicCoverLetter(slug);
+    },
+    staleTime: DEFAULT_STALE,
+    gcTime: DEFAULT_GC,
+    enabled: Boolean(slug) && (options?.enabled ?? true),
   });
 }
 

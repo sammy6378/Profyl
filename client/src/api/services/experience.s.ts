@@ -60,9 +60,12 @@ export const experienceService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useExperienceQuery(options?: { enabled?: boolean }) {
+export function useExperienceQuery(
+  filter?: { profileId?: string },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
-    queryKey: ["experience"],
+    queryKey: ["experience", filter?.profileId],
     queryFn: () => experienceService.getExperience(),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,

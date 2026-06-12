@@ -12,6 +12,7 @@ import { CoverletterService } from './coverletter.service';
 import { Prisma } from '../generated/client';
 import { coverLetterSchema } from '../../utils/validation';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('coverletter')
 export class CoverletterController {
@@ -26,6 +27,12 @@ export class CoverletterController {
   @Get()
   findAll() {
     return this.coverletterService.findAll();
+  }
+
+  @Get(':slug')
+  @Public()
+  getPublicCoverLetter(@Param('slug') slug: string) {
+    return this.coverletterService.findOne(slug);
   }
 
   @Get(':id')

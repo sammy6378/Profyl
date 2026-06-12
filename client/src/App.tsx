@@ -7,10 +7,15 @@ import ResetEmail from "./components/auth/reset-email";
 import ResetPassword from "./components/auth/reset-password";
 import DashboardLayout from "./dashboard/Layout";
 import ProfilePage from "./dashboard/Profile";
-import ResumePage from "./dashboard/Resume";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import Dash from "./dashboard";
 import ResumeEditorPage from "./dashboard/ResumeEditor";
+import Resumes from "./dashboard/Resumes";
+import ResumeBuilder from "./dashboard/Builder";
+import CoverLetters from "./dashboard/CoverLetter";
+import CoverLetterEditor from "./components/coverletterEditor";
+import { ApplicationsKanban } from "./dashboard/Applications";
+import { PublicResumeView } from "./share/publicResume";
+import {Dash} from "./dashboard";
 
 function App() {
   return (
@@ -32,14 +37,18 @@ function App() {
         }
       >
         <Route index element={<Dash />} />
-        <Route path="resumes" element={<ResumePage />} />
-        <Route path="resumes/new" element={<ResumeEditorPage />} />
+        <Route path="resumes" element={<Resumes />} />
+        <Route path="r/builder" element={<ResumeBuilder />} />
+        <Route path="r/new" element={<ResumeEditorPage />} />
         <Route path="resumes/:resumeId" element={<ResumeEditorPage />} />
-        <Route path="cvs" element={<Signin />} />
-        <Route path="applications" element={<Signin />} />
+        <Route path="r/cover-letters" element={<CoverLetters />} />
+        <Route path="r/cover-letter/new" element={<CoverLetterEditor />} />
+        <Route path="r/cover-letter/:id" element={<CoverLetterEditor />} />
+        <Route path="applications" element={<ApplicationsKanban />} />
         <Route path="analytics" element={<Signin />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
+      <Route path="r/:slug" element={<PublicResumeView />} />
     </Routes>
   );
 }

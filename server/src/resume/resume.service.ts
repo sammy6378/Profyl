@@ -1,5 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/client';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma, VISIBLE } from '../generated/client';
 import { DbService } from '../db/db.service';
 
 @Injectable()
@@ -14,6 +18,202 @@ export class ResumeService {
 
   async findAll() {
     return await this.dbService.resume.findMany();
+  }
+
+  async getPublicResume(slug: string) {
+    const resume = await this.dbService.resume.findUnique({
+      where: { slug },
+      include: {
+        ResumeExperience: {
+          include: { Experience: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeEducation: {
+          include: { Education: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeProject: {
+          include: { Project: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeSkill: {
+          include: { Skill: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeCertification: {
+          include: { Certification: true },
+          orderBy: { order: 'asc' },
+        },
+      },
+    });
+
+    if (!resume) {
+      throw new NotFoundException('Resume not found');
+    }
+
+    if (resume.visibility === VISIBLE.PRIVATE) {
+      throw new ForbiddenException('Access Denied');
+    }
+
+    return resume;
+  }
+
+  async getProfileViaResume(resumeId: string) {
+    const resume = await this.dbService.resume.findUnique({
+      where: { id: resumeId },
+      include: {
+        Profile: {
+          select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            social_links: true,
+            phone: true,
+            title: true,
+            location: true,
+            bio: true,
+            User: {
+              select: {
+                email: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!resume) {
+      throw new NotFoundException(`Resume with ID ${resumeId} not found`);
+    }
+
+    return {
+      id: resume.Profile.id,
+      first_name: resume.Profile.first_name,
+      last_name: resume.Profile.last_name,
+      phone: resume.Profile.phone,
+      social_links: resume.Profile.social_links,
+      email: resume.Profile.User.email,
+      title: resume.Profile.title,
+      location: resume.Profile.location,
+      bio: resume.Profile.bio,
+    };
+  }
+
+  async getResumeWithItems(id: string) {
+    return await this.dbService.resume.findUnique({
+      where: { id },
+      include: {
+        ResumeExperience: {
+          include: { Experience: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeEducation: {
+          include: { Education: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeProject: {
+          include: { Project: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeSkill: {
+          include: { Skill: true },
+          orderBy: { order: 'asc' },
+        },
+        ResumeCertification: {
+          include: { Certification: true },
+          orderBy: { order: 'asc' },
+        },
+      },
+    });
+  }
+
+  async updateResumeItems(
+    id: string,
+    payload: {
+      experience?: { id: string; order: number }[];
+      education?: { id: string; order: number }[];
+      projects?: { id: string; order: number }[];
+      skills?: { id: string; order: number }[];
+      certifications?: { id: string; order: number }[];
+    },
+  ) {
+    // Delete existing items and create new ones with order
+    if (payload.experience) {
+      await this.dbService.resumeExperience.deleteMany({
+        where: { resume_id: id },
+      });
+      for (const item of payload.experience) {
+        await this.dbService.resumeExperience.create({
+          data: {
+            resume_id: id,
+            experience_id: item.id,
+            order: item.order,
+          },
+        });
+      }
+    }
+
+    if (payload.education) {
+      await this.dbService.resumeEducation.deleteMany({
+        where: { resume_id: id },
+      });
+      for (const item of payload.education) {
+        await this.dbService.resumeEducation.create({
+          data: {
+            resume_id: id,
+            education_id: item.id,
+            order: item.order,
+          },
+        });
+      }
+    }
+
+    if (payload.projects) {
+      await this.dbService.resumeProject.deleteMany({
+        where: { resume_id: id },
+      });
+      for (const item of payload.projects) {
+        await this.dbService.resumeProject.create({
+          data: {
+            resume_id: id,
+            project_id: item.id,
+            order: item.order,
+          },
+        });
+      }
+    }
+
+    if (payload.skills) {
+      await this.dbService.resumeSkill.deleteMany({
+        where: { resume_id: id },
+      });
+      for (const item of payload.skills) {
+        await this.dbService.resumeSkill.create({
+          data: {
+            resume_id: id,
+            skill_id: item.id,
+            order: item.order,
+          },
+        });
+      }
+    }
+
+    if (payload.certifications) {
+      await this.dbService.resumeCertification.deleteMany({
+        where: { resume_id: id },
+      });
+      for (const item of payload.certifications) {
+        await this.dbService.resumeCertification.create({
+          data: {
+            resume_id: id,
+            certification_id: item.id,
+            order: item.order,
+          },
+        });
+      }
+    }
+
+    return this.getResumeWithItems(id);
   }
 
   async findOne(id: string) {

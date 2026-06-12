@@ -1,8 +1,3 @@
-/**
- * ResumePage.tsx  — the data-entry stepper
- * Drop-in replacement. Only change: goNext fires the ResumeReadyDialog
- * when the user finishes the last step.
- */
 import { useMemo, useState } from "react";
 import {
   Award,
@@ -33,7 +28,7 @@ const STEPS = [
   { key: "certifications", label: "Certifications", icon: Award },
 ] as const;
 
-export default function ResumePage() {
+export default function ResumeBuilder() {
   const [activeStep, setActiveStep] = useState(0);
   const [showResumeReady, setShowResumeReady] = useState(false); // ← new
 
@@ -184,7 +179,12 @@ export default function ResumePage() {
           {/* Step content */}
           <section aria-label={currentStep.label}>
             {activeStep === 0 && (
-              <SkillsStep isFirst onBack={goBack} onNext={goNext} />
+              <SkillsStep
+                isFirst
+                onBack={goBack}
+                onNext={goNext}
+                profileId={profileId}
+              />
             )}
             {activeStep === 1 && (
               <EducationStep

@@ -16,6 +16,10 @@ export class CoverletterService {
     return await this.dbService.coverLetter.findMany();
   }
 
+  async getPublicCoverLetter(slug: string) {
+    return await this.dbService.coverLetter.findUnique({ where: { slug } });
+  }
+
   async findOne(id: string) {
     return await this.dbService.coverLetter.findUnique({
       where: {

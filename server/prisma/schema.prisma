@@ -44,6 +44,13 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
 model Auth {
   id         String   @id @default(uuid())
   email      String   @unique
@@ -75,11 +82,12 @@ model Profile {
   User           Auth             @relation(fields: [auth_id], references: [id])
   Experience     Experience[]
   Project        Project[]
-  profileSkill   profileSkill[]
+  profileSkill   ProfileSkill[]
   Education      Education[]
   certifications certifications[]
   Resume         Resume[]
   CoverLetter    CoverLetter[]
+  Application    Application[]
 }
 
 // experience schema
@@ -88,14 +96,15 @@ model Experience {
   profile_id   String
   company_name String
   position     String
-  start_date   DateTime @db.Date
+  start_date   DateTime  @db.Date
   end_date     DateTime? @db.Date
   description  String
   created_at   DateTime  @default(now())
   updated_at   DateTime  @updatedAt()
 
   // reference
-  Profile Profile @relation(fields: [profile_id], references: [id])
+  Profile          Profile            @relation(fields: [profile_id], references: [id])
+  ResumeExperience ResumeExperience[]
 }
 
 // projects
@@ -111,31 +120,35 @@ model Project {
   updated_at  DateTime @updatedAt()
 
   // reference
-  Profile Profile @relation(fields: [profile_id], references: [id])
+  Profile       Profile         @relation(fields: [profile_id], references: [id])
+  ResumeProject ResumeProject[]
 }
 
 // skill
 model Skill {
-  id         String   @id @default(uuid())
-  name       String
-  level      String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt()
+  id   String @id @default(uuid())
+  name String @unique
 
-  // reference
-  profileSkills profileSkill[]
+  profileSkills ProfileSkill[]
+  ResumeSkill   ResumeSkill[]
 }
 
-model profileSkill {
-  id         String   @id @default(uuid())
+model ProfileSkill {
+  id String @id @default(uuid())
+
   profile_id String
   skill_id   String
+
+  category String
+  level    SkillLevel?
+
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt()
 
-  // reference
   Profile Profile @relation(fields: [profile_id], references: [id])
   Skill   Skill   @relation(fields: [skill_id], references: [id])
+
+  @@unique([profile_id, skill_id])
 }
 
 // education
@@ -145,13 +158,14 @@ model Education {
   institution    String
   degree         String
   field_of_study String
-  start_date     DateTime @db.Date
+  start_date     DateTime  @db.Date
   end_date       DateTime? @db.Date
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt()
 
   // reference
-  Profile Profile @relation(fields: [profile_id], references: [id])
+  Profile         Profile           @relation(fields: [profile_id], references: [id])
+  ResumeEducation ResumeEducation[]
 }
 
 // certifications
@@ -166,7 +180,8 @@ model certifications {
   updated_at     DateTime @updatedAt()
 
   // reference
-  Profile Profile @relation(fields: [profile_id], references: [id])
+  Profile             Profile               @relation(fields: [profile_id], references: [id])
+  ResumeCertification ResumeCertification[]
 }
 
 // resume
@@ -183,46 +198,140 @@ model Resume {
 
   // reference
   Profile Profile @relation(fields: [profile_id], references: [id])
+
+  ResumeExperience    ResumeExperience[]
+  ResumeEducation     ResumeEducation[]
+  ResumeProject       ResumeProject[]
+  ResumeSkill         ResumeSkill[]
+  ResumeCertification ResumeCertification[]
+  CoverLetter         CoverLetter[]
+  Application         Application[]
+}
+
+// resume builder
+model ResumeExperience {
+  id            String   @id @default(uuid())
+  resume_id     String
+  experience_id String
+  order         Int // For reordering
+  created_at    DateTime @default(now())
+
+  Resume     Resume     @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  Experience Experience @relation(fields: [experience_id], references: [id], onDelete: Cascade)
+
+  @@unique([resume_id, experience_id])
+}
+
+model ResumeEducation {
+  id           String   @id @default(uuid())
+  resume_id    String
+  education_id String
+  order        Int // For reordering
+  created_at   DateTime @default(now())
+
+  Resume    Resume    @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  Education Education @relation(fields: [education_id], references: [id], onDelete: Cascade)
+
+  @@unique([resume_id, education_id])
+}
+
+model ResumeProject {
+  id         String   @id @default(uuid())
+  resume_id  String
+  project_id String
+  order      Int // For reordering
+  created_at DateTime @default(now())
+
+  Resume  Resume  @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  Project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@unique([resume_id, project_id])
+}
+
+model ResumeSkill {
+  id         String   @id @default(uuid())
+  resume_id  String
+  skill_id   String
+  order      Int // For reordering
+  created_at DateTime @default(now())
+
+  Resume Resume @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  Skill  Skill  @relation(fields: [skill_id], references: [id], onDelete: Cascade)
+
+  @@unique([resume_id, skill_id])
+}
+
+model ResumeCertification {
+  id               String   @id @default(uuid())
+  resume_id        String
+  certification_id String
+  order            Int // For reordering
+  created_at       DateTime @default(now())
+
+  Resume        Resume         @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  Certification certifications @relation(fields: [certification_id], references: [id], onDelete: Cascade)
+
+  @@unique([resume_id, certification_id])
 }
 
 // coverletter
 model CoverLetter {
   id         String   @id @default(uuid())
   profile_id String
+  resume_id  String
   title      String
   company    String
   role       String
+  slug       String   @unique
+  visibility VISIBLE  @default(PRIVATE)
   content    String
   created_at DateTime @default(now())
 
   // reference
-  Profile Profile @relation(fields: [profile_id], references: [id])
+  Profile     Profile       @relation(fields: [profile_id], references: [id])
+  Resume      Resume        @relation(fields: [resume_id], references: [id])
+  Application Application[]
 }
 
 // application
 model Application {
-  id              String            @id @default(uuid())
+  id String @id @default(uuid())
+
   profile_id      String
-  resume_id       String
-  cover_letter_id String
-  company         String
-  role            String
-  status          ApplicationStatus @default(DRAFT)
-  notes           String
-  applied_at      DateTime          @default(now())
-  created_at      DateTime          @default(now())
-  updated_at      DateTime          @updatedAt()
+  resume_id       String?
+  cover_letter_id String?
+
+  company String
+  role    String
+
+  status ApplicationStatus @default(DRAFT)
+
+  source String? // LinkedIn, Indeed, Company Website, Referral
+
+  job_url  String?
+  location String?
+
+  notes String?
+
+  applied_at DateTime?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt()
+
+  Profile     Profile     @relation(fields: [profile_id], references: [id])
+  Resume      Resume?      @relation(fields: [resume_id], references: [id])
+  CoverLetter CoverLetter? @relation(fields: [cover_letter_id], references: [id])
+
+  @@index([profile_id])
+  @@index([status])
 }
 
 // analytics
 model Analytics {
-  id         String   @id @default(uuid())
-  profile_id String
-  resume_id  String
-  ip         String
-  user_agent String
-  event      String
-  resume_url String
-  viewed_at  DateTime @default(now())
-  created_at DateTime @default(now())
+  id             String   @id @default(uuid())
+  application_id String
+  referrer       String?
+  ip_hash        String
+  user_agent     String
+  viewed_at      DateTime @default(now())
+  created_at     DateTime @default(now())
 }

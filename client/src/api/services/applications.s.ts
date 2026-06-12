@@ -21,9 +21,13 @@ export type Application = {
   cover_letter_id: string;
   company: string;
   role: string;
+  source: string;
+  job_url:  string;
+  location : string;
   status: ApplicationStatus;
   notes: string;
   applied_at: string;
+  last_viewed_at: string;
   created_at: string;
   updated_at: string;
 };
@@ -35,8 +39,12 @@ export type CreateApplicationPayload = {
   company: string;
   role: string;
   status?: ApplicationStatus;
+  source?: string;
+  job_url?: string;
+  location?: string;
   notes?: string;
   applied_at?: string;
+  last_viewed_at?: string;
 };
 
 export type UpdateApplicationPayload = Partial<CreateApplicationPayload>;

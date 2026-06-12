@@ -66,7 +66,7 @@ export function ResumeReadyDialog({ open, onOpenChange }: Props) {
               className="w-full justify-between pr-3"
               onClick={() => {
                 onOpenChange(false);
-                navigate("/dashboard/resumes/new");
+                navigate("/dashboard/r/new");
               }}
             >
               Create my first resume

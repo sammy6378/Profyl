@@ -5,8 +5,26 @@ import {
   deleteRequest,
 } from "@/api/api-call";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Experience } from "./experience.s";
+import type { Education } from "./education.s";
+import type { Project } from "./projects.s";
+import type { Certification } from "./certs.s";
+import type { Profile } from "./profile.s";
 
 export type ResumeVisibility = "PUBLIC" | "PRIVATE";
+
+export type ResumeItem<T> = T & {
+  id: string;
+  order: number;
+};
+
+export type ResumeWithItems = Resume & {
+  ResumeExperience: ResumeItem<Experience>[];
+  ResumeEducation: ResumeItem<Education>[];
+  ResumeProject: ResumeItem<Project>[];
+  ResumeSkill: ResumeItem<{ Skill: { name: string } }>[];
+  ResumeCertification: ResumeItem<Certification>[];
+};
 
 export type Resume = {
   id: string;
@@ -27,6 +45,17 @@ export type CreateResumePayload = {
   headline: string;
   summary_override: string;
   visibility?: ResumeVisibility;
+};
+
+
+export type ResumeProfile = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  social_links: Record<string, string>;
+  email: string;
+  location: string;
 };
 
 export type UpdateResumePayload = Partial<CreateResumePayload>;
@@ -53,6 +82,31 @@ export const resumeService = {
 
   deleteResume(id: string) {
     return deleteRequest<void>(`resume/${encodeURIComponent(id)}`);
+  },
+
+  getPublicResume(slug: string){
+    return getRequest<ResumeWithItems>(`resume/${slug}`)
+  },
+
+  getProfileViaResume(id: string){
+    return getRequest<Profile>(`resume/${id}/profile`);
+  },
+
+  getResumeWithItems(id: string) {
+    return getRequest<ResumeWithItems>(`resume/${id}/with-items`);
+  },
+
+  updateResumeItems(
+    id: string,
+    payload: {
+      experience?: { id: string; order: number }[];
+      education?: { id: string; order: number }[];
+      projects?: { id: string; order: number }[];
+      skills?: { id: string; order: number }[];
+      certifications?: { id: string; order: number }[];
+    },
+  ) {
+    return patchRequest(`resume/${id}/items`, payload);
   },
 };
 
@@ -115,6 +169,71 @@ export function useDeleteResumeMutation() {
   return useMutation({
     mutationFn: (id: string) => resumeService.deleteResume(id),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["resumes"] });
+    },
+  });
+}
+
+export function usePublicResumeQuery(
+  slug?: string,
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: ["public-resume", slug],
+    queryFn: async () => {
+      if (!slug) throw new Error("Resume slug is required");
+      return resumeService.getPublicResume(slug);
+    },
+    staleTime: DEFAULT_STALE,
+    gcTime: DEFAULT_GC,
+    enabled: Boolean(slug) && (options?.enabled ?? true),
+  });
+}
+
+export function useResumeProfileQuery(
+  resumeId?: string,
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: ["resume-profile", resumeId],
+    queryFn: async () => {
+      if (!resumeId) throw new Error("Profile id is required");
+      return resumeService.getProfileViaResume(resumeId);
+    },
+    staleTime: DEFAULT_STALE,
+    gcTime: DEFAULT_GC,
+    enabled: Boolean(resumeId) && (options?.enabled ?? true),
+  });
+}
+
+export function useResumeWithItemsQuery(
+  id?: string,
+  options?: { enabled?: boolean },
+) {
+  return useQuery<ResumeWithItems>({
+    queryKey: ["resume", id, "with-items"],
+    queryFn: async () => {
+      if (!id) throw new Error("Resume id is required");
+      return resumeService.getResumeWithItems(id);
+    },
+    staleTime: DEFAULT_STALE,
+    gcTime: DEFAULT_GC,
+    enabled: Boolean(id) && (options?.enabled ?? true),
+  });
+}
+
+export function useUpdateResumeItemsMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Parameters<typeof resumeService.updateResumeItems>[1];
+    }) => resumeService.updateResumeItems(id, payload),
+    onSuccess: (_data, { id }) => {
+      qc.invalidateQueries({ queryKey: ["resume", id, "with-items"] });
       qc.invalidateQueries({ queryKey: ["resumes"] });
     },
   });

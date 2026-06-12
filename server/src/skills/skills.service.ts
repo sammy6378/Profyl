@@ -1,15 +1,27 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/client';
 import { DbService } from '../db/db.service';
+import { Prisma } from '../generated/client';
 
 @Injectable()
 export class SkillsService {
   constructor(private readonly dbService: DbService) {}
 
-  async create(createSkillDto: Prisma.SkillCreateInput) {
-    return await this.dbService.skill.create({
-      data: createSkillDto,
+  async create(dto: Prisma.SkillCreateInput) {
+    let skill = await this.dbService.skill.findUnique({
+      where: {
+        name: dto.name,
+      },
     });
+
+    if (!skill) {
+      skill = await this.dbService.skill.create({
+        data: {
+          name: dto.name,
+        },
+      });
+    }
+
+    return skill;
   }
 
   async findAll() {

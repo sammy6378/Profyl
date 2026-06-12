@@ -57,9 +57,12 @@ export const educationService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useEducationQuery(options?: { enabled?: boolean }) {
+export function useEducationQuery(
+  filter?: { profileId?: string },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
-    queryKey: ["education"],
+    queryKey: ["education", filter?.profileId],
     queryFn: () => educationService.getEducation(),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,

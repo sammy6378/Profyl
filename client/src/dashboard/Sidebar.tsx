@@ -13,6 +13,7 @@ import {
   Settings,
   Menu,
   X,
+  BrickWall
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -38,8 +39,9 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/dashboard/r/builder", label: "Builder", icon: BrickWall },
   { to: "/dashboard/resumes", label: "Resumes", icon: FileText },
-  { to: "/dashboard/cvs", label: "Cover Letters", icon: Mail },
+  { to: "/dashboard/r/cover-letters", label: "Cover Letters", icon: Mail },
   {
     to: "/dashboard/applications",
     label: "Applications",

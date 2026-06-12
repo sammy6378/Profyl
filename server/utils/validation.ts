@@ -127,13 +127,16 @@ export const projectSchema = Z.object({
 
 export const skillSchema = Z.object({
   name: Z.string().min(1),
-  level: Z.string().min(1),
 }).strict();
 
 export const profileSkillSchema = Z.object({
   profile_id: uuidSchema,
   skill_id: uuidSchema,
+  category: Z.string().min(1).trim(),
+  level: Z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT']).optional(),
 }).strict();
+
+export type CreateProfileSkillDto = Z.infer<typeof profileSkillSchema>;
 
 export const educationSchema = Z.object({
   profile_id: uuidSchema,
@@ -163,6 +166,7 @@ export const resumeSchema = Z.object({
 
 export const coverLetterSchema = Z.object({
   profile_id: uuidSchema,
+  resume_id: uuidSchema,
   title: Z.string().min(1),
   company: Z.string().min(1),
   role: Z.string().min(1),
@@ -175,6 +179,9 @@ export const applicationSchema = Z.object({
   cover_letter_id: uuidSchema,
   company: Z.string().min(1),
   role: Z.string().min(1),
+  source: Z.string().min(1).optional(),
+  job_url: urlSchema,
+  location: Z.string().min(1).optional(),
   status: Z.enum([
     'DRAFT',
     'APPLIED',

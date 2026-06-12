@@ -19,6 +19,7 @@ import { ApplicationsModule } from './applications/applications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { MailModule } from './mail/mail.module';
+import { ProfileSkillsModule } from './profile-skills/profile-skills.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { MailModule } from './mail/mail.module';
     ApplicationsModule,
     AnalyticsModule,
     MailModule,
+    ProfileSkillsModule,
   ],
   controllers: [AppController],
   providers: [

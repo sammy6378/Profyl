@@ -8,24 +8,21 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export type Analytics = {
   id: string;
-  profile_id: string;
-  resume_id: string;
-  ip: string;
+  application_id: string;
+  ip_hash: string;
+  referrer: string;
   user_agent: string;
-  event: string;
-  resume_url: string;
   viewed_at: string;
   created_at: string;
 };
 
 export type CreateAnalyticsPayload = {
-  profile_id: string;
-  resume_id: string;
-  ip: string;
+  application_id: string;
+  ip_hash: string;
+  referrer?: string;
   user_agent: string;
-  event: string;
-  resume_url: string;
   viewed_at?: string;
+  created_at?: string;
 };
 
 export type UpdateAnalyticsPayload = Partial<CreateAnalyticsPayload>;

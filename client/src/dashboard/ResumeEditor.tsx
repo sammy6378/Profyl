@@ -12,38 +12,19 @@ import {
   useUpdateResumeMutation,
   type CreateResumePayload,
   type UpdateResumePayload,
+  resumeService,
 } from "@/api/services/resume.s";
-import {
-  useProfileByAuthIdQuery,
-  type Profile,
-} from "@/api/services/profile.s";
+import { useProfileByAuthIdQuery } from "@/api/services/profile.s";
 import { useAuthStore } from "@/api/store/store";
-import {
-  useExperienceQuery,
-  type Experience,
-} from "@/api/services/experience.s";
-import { useEducationQuery, type Education } from "@/api/services/education.s";
-import { useSkillsQuery, type Skill } from "@/api/services/skills.s";
-import { useProjectsQuery, type Project } from "@/api/services/projects.s";
-import {
-  useCertificationsQuery,
-  type Certification,
-} from "@/api/services/certs.s";
+import { useExperienceQuery } from "@/api/services/experience.s";
+import { useEducationQuery } from "@/api/services/education.s";
+import { useProfileSkillsWithDetails } from "@/api/services/skills.s";
+import { useProjectsQuery } from "@/api/services/projects.s";
+import { useCertificationsQuery } from "@/api/services/certs.s";
 
 // ── Shadcn ────────────────────────────────────────────────────────────────────
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Tooltip,
   TooltipContent,
@@ -61,7 +42,6 @@ import {
   RotateCcw,
   Globe,
   Lock,
-  Copy,
   ExternalLink,
   CheckCircle2,
   Clock,
@@ -71,6 +51,8 @@ import {
   PanelRightClose,
   PanelRightOpen,
 } from "lucide-react";
+import EditorPanel from "@/components/Editor/EditorPanel";
+import { A4Resume } from "@/components/Editor/A4Resume";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -92,13 +74,6 @@ function autoName(firstName?: string, lastName?: string) {
     year: "numeric",
   });
   return `${name} · ${month}`;
-}
-
-function fmtDate(raw?: string | null): string {
-  if (!raw) return "Present";
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return raw;
-  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -124,7 +99,7 @@ function useAutosave(
 ) {
   const update = useUpdateResumeMutation();
   const [status, setStatus] = useState<SaveStatus>("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(1);
   const lastSaved = useRef("");
 
   const flush = useCallback(
@@ -199,527 +174,6 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// A4 Resume — printed layout, inline styles only so it survives window.open
-// ─────────────────────────────────────────────────────────────────────────────
-
-type A4Props = {
-  profile?: Profile | null;
-  form: ResumeForm;
-  experience: Experience[];
-  education: Education[];
-  skills: Skill[];
-  projects: Project[];
-  certifications: Certification[];
-};
-
-function A4Resume({
-  profile,
-  form,
-  experience,
-  education,
-  skills,
-  projects,
-  certifications,
-}: A4Props) {
-  const socials = (profile?.social_links ?? {}) as Record<string, string>;
-  const name =
-    [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
-    "Your Name";
-
-  const S: Record<string, React.CSSProperties> = {
-    root: {
-      width: "794px",
-      minHeight: "1123px",
-      backgroundColor: "#fff",
-      padding: "48px 56px",
-      fontFamily: "'Times New Roman', Georgia, serif",
-      fontSize: "11.5px",
-      lineHeight: "1.5",
-      color: "#111",
-    },
-    header: {
-      marginBottom: "24px",
-      textAlign: "center" as const,
-    },
-    h1: {
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      fontSize: "28px",
-      fontWeight: "700",
-      letterSpacing: "-0.5px",
-      margin: "0 0 8px",
-      textTransform: "uppercase" as const,
-    },
-    headlineLocationRow: {
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      fontSize: "13px",
-      color: "#333",
-      margin: "0 0 10px",
-      letterSpacing: "0.3px",
-    },
-    contactRow: {
-      display: "flex",
-      justifyContent: "center",
-      flexWrap: "wrap" as const,
-      gap: "0 12px",
-      fontSize: "11px",
-      color: "#555",
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      marginBottom: "4px",
-    },
-    contactSep: { color: "#999" },
-    link: {
-      color: "#555",
-      textDecoration: "none",
-      borderBottom: "0.5px solid #ddd",
-    },
-    rule: {
-      border: "none",
-      borderTop: "1px solid #111",
-      margin: "16px 0 0",
-      width: "100%",
-    },
-    sectionWrap: { marginTop: "18px" },
-    sectionTitle: {
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      fontSize: "11px",
-      fontWeight: "700",
-      textTransform: "uppercase" as const,
-      letterSpacing: "1.2px",
-      margin: "0 0 8px",
-      paddingBottom: "4px",
-      borderBottom: "0.8px solid #aaa",
-    },
-    entryWrap: { marginBottom: "14px" },
-    entryHead: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "baseline",
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      marginBottom: "3px",
-    },
-    entryTitle: {
-      fontWeight: "700",
-      fontSize: "12px",
-      letterSpacing: "0.2px",
-    },
-    entryDate: {
-      fontSize: "10.5px",
-      color: "#555",
-      whiteSpace: "nowrap" as const,
-      marginLeft: "12px",
-    },
-    entrySub: {
-      fontStyle: "italic" as const,
-      fontSize: "11px",
-      color: "#444",
-      margin: "3px 0 6px",
-    },
-    entryBody: { margin: "6px 0 0", color: "#222", lineHeight: "1.5" },
-    bulletItem: {
-      display: "flex",
-      gap: "8px",
-      margin: "4px 0",
-      lineHeight: "1.5",
-    },
-    bullet: {
-      flexShrink: 0,
-      marginTop: "0px",
-      color: "#444",
-      fontSize: "11px",
-    },
-    skillLine: {
-      margin: "6px 0 0",
-      lineHeight: "1.6",
-      fontSize: "11px",
-    },
-    certItem: {
-      margin: "5px 0",
-      fontFamily: "'Arial', Helvetica, sans-serif",
-      fontSize: "11px",
-      lineHeight: "1.5",
-    },
-  };
-
-  // Helper function to render bullet points from description
-  const renderBulletPoints = (description: string) => {
-    if (!description) return null;
-
-    // Split by newlines and filter out empty lines
-    const lines = description.split(/\r?\n/).filter((line) => line.trim());
-
-    return (
-      <div style={{ margin: "6px 0 0" }}>
-        {lines.map((line, idx) => {
-          // Remove leading dash or bullet if present
-          const cleanLine = line.replace(/^[-•]\s*/, "").trim();
-          if (!cleanLine) return null;
-
-          return (
-            <div key={idx} style={S.bulletItem}>
-              <span style={S.bullet}>•</span>
-              <span style={{ flex: 1 }}>{cleanLine}</span>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-  // Build contact items
-  const user = useAuthStore((state) => state.user);
-  const userEmail = user?.email;
-
-  // Headline and location (same line with | separator)
-  const headlineLocation = [form.headline, profile?.location]
-    .filter(Boolean)
-    .join(" | ");
-
-  // Email and phone
-  const emailPhone = [userEmail, profile?.phone].filter(Boolean).join(" | ");
-
-  // Clickable links
-  const links: { url: string; label: string }[] = [];
-  if (socials.github) {
-    const url = socials.github;
-    links.push({
-      url,
-      label: url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-    });
-  }
-  if (socials.linkedin) {
-    const url = socials.linkedin;
-    links.push({
-      url,
-      label: url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-    });
-  }
-  if (socials.website) {
-    const url = socials.website;
-    links.push({
-      url,
-      label: url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-    });
-  }
-
-  return (
-    <div id="resume-a4" style={S.root}>
-      {/* ── HEADER (CENTERED) ── */}
-      <header style={S.header}>
-        <h1 style={S.h1}>{name}</h1>
-
-        {/* Headline | Location */}
-        {headlineLocation && (
-          <div style={S.headlineLocationRow}>{headlineLocation}</div>
-        )}
-
-        {/* Email | Phone */}
-        {emailPhone && (
-          <div style={S.contactRow}>
-            <span>{emailPhone}</span>
-          </div>
-        )}
-
-        {/* Clickable Links */}
-        {links.length > 0 && (
-          <div style={{ ...S.contactRow, marginTop: "2px" }}>
-            {links.map((link, i) => (
-              <span
-                key={i}
-                style={{ display: "flex", alignItems: "center", gap: "10px" }}
-              >
-                {i > 0 && <span style={S.contactSep}>|</span>}
-                <a
-                  href={link.url}
-                  style={S.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {link.label}
-                </a>
-              </span>
-            ))}
-          </div>
-        )}
-      </header>
-
-      {/* ── CAREER OBJECTIVE ── */}
-      {(form.summary_override || profile?.bio) && (
-        <Section title="Career Objective" S={S}>
-          <p style={{ margin: "4px 0 0", lineHeight: "1.5" }}>
-            {form.summary_override || profile?.bio}
-          </p>
-        </Section>
-      )}
-
-      {/* ── SKILLS ── */}
-      {skills.length > 0 && (
-        <Section title="Skills" S={S}>
-          <p style={S.skillLine}>
-            {skills.map((s: Skill) => s.name).join("  •  ")}
-          </p>
-        </Section>
-      )}
-
-      {/* ── EDUCATION ── */}
-      {education.length > 0 && (
-        <Section title="Education" S={S}>
-          {education.map((edu: Education) => (
-            <div key={edu.id} style={S.entryWrap}>
-              <div style={S.entryHead}>
-                <span style={S.entryTitle}>{edu.institution}</span>
-                <span style={S.entryDate}>
-                  {fmtDate(edu.start_date)} – {fmtDate(edu.end_date)}
-                </span>
-              </div>
-              {(edu.degree || edu.field_of_study) && (
-                <p style={S.entrySub}>
-                  {[edu.degree, edu.field_of_study]
-                    .filter(Boolean)
-                    .join(" in ")}
-                </p>
-              )}
-            </div>
-          ))}
-        </Section>
-      )}
-
-      {/* ── EXPERIENCE ── */}
-      {experience.length > 0 && (
-        <Section title="Experience" S={S}>
-          {experience.map((exp: Experience) => (
-            <div key={exp.id} style={S.entryWrap}>
-              <div style={S.entryHead}>
-                <span style={S.entryTitle}>{exp.position}</span>
-                <span style={S.entryDate}>
-                  {fmtDate(exp.start_date)} – {fmtDate(exp.end_date)}
-                </span>
-              </div>
-              <p style={S.entrySub}>{exp.company_name}</p>
-              {exp.description && renderBulletPoints(exp.description)}
-            </div>
-          ))}
-        </Section>
-      )}
-
-      {/* ── PROJECTS ── */}
-      {projects.length > 0 && (
-        <Section title="Projects" S={S}>
-          {projects.map((proj: Project) => (
-            <div key={proj.id} style={S.entryWrap}>
-              <div style={S.entryHead}>
-                <span style={S.entryTitle}>{proj.title}</span>
-                <span style={S.entryDate}>
-                  {[proj.live_url && "Live", proj.github_url && "Code"]
-                    .filter(Boolean)
-                    .join("  •  ")}
-                </span>
-              </div>
-              {proj.description && (
-                <div style={S.entryBody}>{proj.description}</div>
-              )}
-            </div>
-          ))}
-        </Section>
-      )}
-
-      {/* ── CERTIFICATIONS ── */}
-      {certifications.length > 0 && (
-        <Section title="Awards and Certificates" S={S}>
-          {certifications.map((cert: Certification) => (
-            <p key={cert.id} style={S.certItem}>
-              • {cert.title}
-              {cert.issuer && ` – ${cert.issuer}`}
-              {cert.issue_date && `, ${fmtDate(cert.issue_date)}`}
-            </p>
-          ))}
-        </Section>
-      )}
-    </div>
-  );
-}
-
-function Section({
-  title,
-  children,
-  S,
-}: {
-  title: string;
-  children: React.ReactNode;
-  S: Record<string, React.CSSProperties>;
-}) {
-  return (
-    <div style={S.sectionWrap}>
-      <p style={S.sectionTitle}>{title}</p>
-      {children}
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Editor panel (left column)
-// ─────────────────────────────────────────────────────────────────────────────
-function EditorPanel({
-  register,
-  control,
-  setValue,
-  errors,
-  profile,
-  isNew,
-}: {
-  register: any;
-  control: any;
-  setValue: any;
-  errors: any;
-  profile: Profile;
-  isNew: boolean;
-}): import("react").JSX.Element {
-  const name = useWatch({ control, name: "name" });
-  const slug = useWatch({ control, name: "slug" });
-  const visibility = useWatch({ control, name: "visibility" });
-
-  // Auto-derive slug from name (only while it hasn't been manually touched)
-  const slugTouched = useRef(false);
-  useEffect(() => {
-    if (!slugTouched.current) {
-      setValue("slug", slugify(name || ""), { shouldDirty: true });
-    }
-  }, [name, setValue]);
-
-  return (
-    <div className="space-y-5">
-      {/* Resume name */}
-      <div>
-        <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-          Resume name
-        </Label>
-        <Input
-          {...register("name", { required: "Name is required" })}
-          className={cn(
-            "h-9 font-medium text-sm",
-            errors.name && "border-destructive",
-          )}
-          placeholder="e.g. Full-Stack Engineer · Stripe"
-          autoFocus={isNew}
-        />
-        {errors.name && (
-          <p className="text-xs text-destructive mt-1">{errors.name.message}</p>
-        )}
-      </div>
-
-      {/* Public URL */}
-      <div>
-        <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-          Public URL
-        </Label>
-        <div className="flex items-center gap-1.5">
-          <div className="flex flex-1 items-center h-9 rounded-md border border-border bg-muted/40 px-3 text-sm overflow-hidden min-w-0">
-            <span className="text-muted-foreground/50 shrink-0 text-xs">
-              profyl.io/r/
-            </span>
-            <span className="font-mono text-foreground truncate text-xs ml-0.5">
-              {slug || "your-slug"}
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 shrink-0"
-            type="button"
-            onClick={() => {
-              navigator.clipboard.writeText(`https://profyl.io/r/${slug}`);
-              toast.success("Link copied");
-            }}
-          >
-            <Copy size={13} />
-          </Button>
-        </div>
-        <input type="hidden" {...register("slug")} />
-      </div>
-
-      {/* Headline */}
-      <div>
-        <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-          Headline
-          <span className="font-normal ml-1 opacity-60">
-            — shown under your name
-          </span>
-        </Label>
-        <Input
-          {...register("headline")}
-          className="h-9 text-sm"
-          placeholder={profile?.title ?? "Full-Stack Engineer · Open to remote"}
-        />
-      </div>
-
-      {/* Summary override */}
-      <div>
-        <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-          Career objective
-        </Label>
-        <Textarea
-          {...register("summary_override")}
-          rows={7}
-          className="text-sm resize-none leading-relaxed"
-          placeholder={
-            profile?.bio
-              ? `Defaults to your bio:\n\n"${profile.bio.slice(0, 100)}…"\n\nType here to tailor it for this resume.`
-              : "Write a tailored career objective for this specific application…"
-          }
-        />
-      </div>
-
-      {/* Visibility */}
-      <div>
-        <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
-          Visibility
-        </Label>
-        <Select
-          value={visibility}
-          onValueChange={(v) =>
-            setValue("visibility", v, { shouldDirty: true })
-          }
-        >
-          <SelectTrigger className="h-9 text-sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="PRIVATE">
-              <span className="flex items-center gap-2">
-                <Lock size={12} className="text-muted-foreground" />
-                Private — only you can view
-              </span>
-            </SelectItem>
-            <SelectItem value="PUBLIC">
-              <span className="flex items-center gap-2">
-                <Globe size={12} className="text-primary" />
-                Public — shareable link active
-              </span>
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <Separator />
-
-      {/* Info callout */}
-      <div className="rounded-lg border border-dashed p-4 bg-muted/20 space-y-1">
-        <p className="text-xs font-medium">
-          Profile data is pulled automatically
-        </p>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Experience, education, skills, projects and certifications come from
-          your profile. Edit them in the{" "}
-          <a href="/dashboard/resumes" className="text-primary hover:underline">
-            Resume builder
-          </a>
-          .
-        </p>
-      </div>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────────────────────────────────────
 export default function ResumeEditorPage() {
@@ -748,10 +202,7 @@ export default function ResumeEditorPage() {
     (item) => item.profile_id === profileId,
   );
 
-  const { data: skillsData = [] } = useSkillsQuery({
-    enabled: !!profileId,
-  });
-  const skills = skillsData.filter((item) => item.profile_id === profileId);
+  const { groupedByCategory = {} } = useProfileSkillsWithDetails(profileId);
 
   const { data: projectsData = [] } = useProjectsQuery({
     enabled: !!profileId,
@@ -777,6 +228,50 @@ export default function ResumeEditorPage() {
   const [zoom, setZoom] = useState(73);
   const [previewVisible, setPreviewVisible] = useState(true);
   const [editorVisible, setEditorVisible] = useState(true);
+  const [selectedItems, setSelectedItems] = useState({
+    experience: experience,
+    education: education,
+    projects: projects,
+    certifications: certifications,
+    skills: Object.values(groupedByCategory).flat(),
+  });
+
+  const groupSelectedSkills = () => {
+    return selectedItems.skills.reduce(
+      (acc, skill) => {
+        const category = skill.category || "Other";
+        if (!acc[category]) acc[category] = [];
+        acc[category].push(skill);
+        return acc;
+      },
+      {} as Record<string, any[]>,
+    );
+  };
+
+   const handleSave = async () => {
+     await resumeService.updateResumeItems(resumeId!, {
+       skills: selectedItems.skills.map((item, idx) => ({
+         id: item.id,
+         order: idx + 1,
+       })),
+       education: selectedItems.education.map((item, idx) => ({
+         id: item.id,
+         order: idx + 1,
+       })),
+       experience: selectedItems.experience.map((item, idx) => ({
+         id: item.id,
+         order: idx + 1,
+       })),
+       projects: selectedItems.projects.map((item, idx) => ({
+         id: item.id,
+         order: idx + 1,
+       })),
+       certifications: selectedItems.certifications.map((item, idx) => ({
+         id: item.id,
+         order: idx + 1,
+       })),
+     });
+   };
 
   // Form
   const {
@@ -823,6 +318,16 @@ export default function ResumeEditorPage() {
     }
   }, [existing]); // eslint-disable-line
 
+  // Add items autosave
+  useEffect(() => {
+    if (!isNew && resumeId) {
+      const timer = setTimeout(() => {
+        handleSave();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedItems, isNew, resumeId]);
+
   const watchedValues = useWatch({ control }) as ResumeForm;
 
   // Autosave (edit mode only)
@@ -852,6 +357,13 @@ export default function ResumeEditorPage() {
     } catch {
       toast.error("Could not create resume. Try again.");
     }
+  };
+
+  const handleItemsChange = (section: string, items: any[]) => {
+    setSelectedItems((prev) => ({
+      ...prev,
+      [section]: items,
+    }));
   };
 
   // Print / download
@@ -1122,6 +634,13 @@ export default function ResumeEditorPage() {
                     errors={errors}
                     profile={profile}
                     isNew={isNew}
+                    experience={experience}
+                    education={education}
+                    projects={projects}
+                    certifications={certifications}
+                    skills={Object.values(groupedByCategory).flat()}
+                    selectedItems={selectedItems}
+                    onItemsChange={handleItemsChange}
                   />
                 </form>
               </div>
@@ -1146,11 +665,11 @@ export default function ResumeEditorPage() {
                   <A4Resume
                     profile={profile}
                     form={watchedValues}
-                    experience={experience}
-                    education={education}
-                    skills={skills}
-                    projects={projects}
-                    certifications={certifications}
+                    experience={selectedItems.experience}
+                    education={selectedItems.education}
+                    projects={selectedItems.projects}
+                    certifications={selectedItems.certifications}
+                    skillsByCategory={groupSelectedSkills()}
                   />
                 </div>
               </div>

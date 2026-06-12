@@ -9,16 +9,16 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { SkillsService } from './skills.service';
-import { Prisma } from '../generated/client';
-import { skillSchema } from '../../utils/validation';
+import { profileSkillSchema } from '../../utils/validation';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
+import { Prisma } from '../generated/client';
 
 @Controller('skills')
 export class SkillsController {
   constructor(private readonly skillsService: SkillsService) {}
 
   @Post()
-  @UsePipes(new ZodValidationPipe(skillSchema))
+  @UsePipes(new ZodValidationPipe(profileSkillSchema))
   create(@Body() createSkillDto: Prisma.SkillCreateInput) {
     return this.skillsService.create(createSkillDto);
   }

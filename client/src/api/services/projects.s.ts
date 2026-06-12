@@ -57,9 +57,12 @@ export const projectService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useProjectsQuery(options?: { enabled?: boolean }) {
+export function useProjectsQuery(
+  filter?: { profileId?: string },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
-    queryKey: ["projects"],
+    queryKey: ["projects", filter?.profileId],
     queryFn: () => projectService.getProjects(),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,

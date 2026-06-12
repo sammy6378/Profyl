@@ -12,6 +12,7 @@ import { ResumeService } from './resume.service';
 import { Prisma } from '../generated/client';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { resumeSchema } from '../../utils/validation';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('resume')
 export class ResumeController {
@@ -26,6 +27,38 @@ export class ResumeController {
   @Get()
   findAll() {
     return this.resumeService.findAll();
+  }
+
+  @Get(':slug')
+  @Public()
+  getPublicResume(@Param('slug') slug: string) {
+    return this.resumeService.getPublicResume(slug);
+  }
+
+  @Get(':id/profile')
+  @Public()
+  getProfileViaResume(@Param('id') id: string) {
+    return this.resumeService.getProfileViaResume(id);
+  }
+
+  @Get(':id/with-items')
+  getResumeWithItems(@Param('id') id: string) {
+    return this.resumeService.getResumeWithItems(id);
+  }
+
+  @Patch(':id/items')
+  updateResumeItems(
+    @Param('id') id: string,
+    @Body()
+    payload: {
+      experience?: { id: string; order: number }[];
+      education?: { id: string; order: number }[];
+      projects?: { id: string; order: number }[];
+      skills?: { id: string; order: number }[];
+      certifications?: { id: string; order: number }[];
+    },
+  ) {
+    return this.resumeService.updateResumeItems(id, payload);
   }
 
   @Get(':id')

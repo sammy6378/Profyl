@@ -58,9 +58,12 @@ export const certificationService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useCertificationsQuery(options?: { enabled?: boolean }) {
+export function useCertificationsQuery(
+  filter?: { profileId?: string },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
-    queryKey: ["certifications"],
+    queryKey: ["certifications", filter?.profileId],
     queryFn: () => certificationService.getCertifications(),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
