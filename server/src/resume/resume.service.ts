@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, VISIBLE } from '../generated/client';
 import { DbService } from '../db/db.service';
 
@@ -21,8 +17,11 @@ export class ResumeService {
   }
 
   async getPublicResume(slug: string) {
-    const resume = await this.dbService.resume.findUnique({
-      where: { slug },
+    const resume = await this.dbService.resume.findFirst({
+      where: {
+        slug,
+        visibility: VISIBLE.PUBLIC,
+      },
       include: {
         ResumeExperience: {
           include: { Experience: true },
@@ -48,11 +47,7 @@ export class ResumeService {
     });
 
     if (!resume) {
-      throw new NotFoundException('Resume not found');
-    }
-
-    if (resume.visibility === VISIBLE.PRIVATE) {
-      throw new ForbiddenException('Access Denied');
+      throw new NotFoundException('Resume not found or private');
     }
 
     return resume;

@@ -6,11 +6,15 @@ import {
 } from "@/api/api-call";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+export type CLVisibility = "PUBLIC" | "PRIVATE";
+
 export type CoverLetter = {
   id: string;
   profile_id: string;
   resume_id: string;
   title: string;
+  slug: string;
+  visibility: CLVisibility;
   company: string;
   role: string;
   content: string;
@@ -33,8 +37,8 @@ export const coverletterService = {
     return getRequest<CoverLetter[]>("coverletter");
   },
 
-  getPublicCoverLetter(slug: string){
-    return getRequest<CoverLetter>(`coverletter/${slug}`)
+  getPublicCoverLetter(slug: string) {
+    return getRequest<CoverLetter>(`coverletter/${slug}`);
   },
 
   getCoverLetter(id: string) {

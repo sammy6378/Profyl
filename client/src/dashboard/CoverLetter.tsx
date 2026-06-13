@@ -49,6 +49,7 @@ import {
   Building2,
   Briefcase,
   SlidersHorizontal,
+  Copy,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -193,6 +194,12 @@ function CoverLetterCard({
     }
   }, [letter.created_at]);
 
+   const handleCopyLink = () => {
+      const clUrl = `${window.location.origin}/c/${letter.slug}`;
+      navigator.clipboard.writeText(clUrl);
+      toast.success("Link copied");
+    };
+
   return (
     <div
       className="group relative flex flex-col rounded-xl border border-border bg-card overflow-hidden cursor-pointer transition-all duration-150 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5"
@@ -259,6 +266,16 @@ function CoverLetterCard({
             >
               <Pencil size={13} className="mr-2" />
               Edit
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCopyLink();
+              }}
+            >
+              <Copy size={13} className="mr-2" />
+              Copy link
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

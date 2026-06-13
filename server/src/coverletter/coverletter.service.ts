@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
-import { Prisma } from '../generated/client';
+import { Prisma, VISIBLE } from '../generated/client';
 
 @Injectable()
 export class CoverletterService {
@@ -17,7 +17,9 @@ export class CoverletterService {
   }
 
   async getPublicCoverLetter(slug: string) {
-    return await this.dbService.coverLetter.findUnique({ where: { slug } });
+    return await this.dbService.coverLetter.findUnique({
+      where: { slug, visibility: VISIBLE.PUBLIC },
+    });
   }
 
   async findOne(id: string) {

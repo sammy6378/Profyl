@@ -288,7 +288,7 @@ function Landing() {
           <div className="mx-auto max-w-6xl">
             <SectionHeader
               eyebrow="Features"
-              title="Everything your career needs, nothing it does not."
+              title="Everything your career needs."
               description="A clean, focused toolkit that keeps your professional life organised without the noise."
             />
             <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_0.95fr] lg:items-center">

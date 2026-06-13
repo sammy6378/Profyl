@@ -1,96 +1,89 @@
 import { useParams } from "react-router-dom";
-import { Loader2, Eye, MapPin, Lock, Mail, AlertCircle } from "lucide-react";
+import { Loader2, Eye, MapPin } from "lucide-react";
 import { A4Resume } from "@/components/Editor/A4Resume";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent} from "@/components/ui/card";
 import {
   usePublicResumeQuery,
   useResumeProfileQuery,
-  type Resume,
 } from "@/api/services/resume.s";
 import { useExperienceQuery } from "@/api/services/experience.s";
 import { useEducationQuery } from "@/api/services/education.s";
 import { useProjectsQuery } from "@/api/services/projects.s";
 import { useCertificationsQuery } from "@/api/services/certs.s";
 import { useProfileSkillsWithDetails } from "@/api/services/skills.s";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { AlertDialogDescription } from "@/components/ui/alert-dialog";
-import type { Profile } from "@/api/services/profile.s";
-import { Alert } from "@/components/ui/alert";
 
 
 
-function AccessDeniedPage({ resume, profile }: { resume: Resume; profile?: Profile }) {
-  const [requestSent, setRequestSent] = useState(false);
+// function AccessDeniedPage({ resume, profile }: { resume: Resume; profile?: Profile }) {
+//   const [requestSent, setRequestSent] = useState(false);
 
-  const handleRequestAccess = async () => {
-    // Implement access request logic
-    setRequestSent(true);
-    toast.success("Access request sent!");
-  };
+//   const handleRequestAccess = async () => {
+//     // Implement access request logic
+//     setRequestSent(true);
+//     toast.success("Access request sent!");
+//   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <Card className="max-w-lg w-full">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
-              <Eye className="w-10 h-10 text-gray-400" />
-            </div>
-          </div>
-          <CardTitle className="text-2xl">Access Restricted</CardTitle>
-          <CardDescription>
-            You don't have permission to view this resume
-          </CardDescription>
-        </CardHeader>
+//   return (
+//     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+//       <Card className="max-w-lg w-full">
+//         <CardHeader className="text-center">
+//           <div className="mx-auto mb-4">
+//             <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
+//               <Eye className="w-10 h-10 text-gray-400" />
+//             </div>
+//           </div>
+//           <CardTitle className="text-2xl">Access Restricted</CardTitle>
+//           <CardDescription>
+//             You don't have permission to view this resume
+//           </CardDescription>
+//         </CardHeader>
 
-        <CardContent className="space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Resume:</span>
-              <span className="font-medium">{resume?.name}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Owner:</span>
-              <span className="font-medium">
-                {profile?.first_name} {profile?.last_name}
-              </span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Status:</span>
-              <span className="inline-flex items-center gap-1 text-amber-600">
-                <Lock size={12} />
-                Private
-              </span>
-            </div>
-          </div>
+//         <CardContent className="space-y-4">
+//           <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+//             <div className="flex justify-between text-sm">
+//               <span className="text-muted-foreground">Resume:</span>
+//               <span className="font-medium">{resume?.name}</span>
+//             </div>
+//             <div className="flex justify-between text-sm">
+//               <span className="text-muted-foreground">Owner:</span>
+//               <span className="font-medium">
+//                 {profile?.first_name} {profile?.last_name}
+//               </span>
+//             </div>
+//             <div className="flex justify-between text-sm">
+//               <span className="text-muted-foreground">Status:</span>
+//               <span className="inline-flex items-center gap-1 text-amber-600">
+//                 <Lock size={12} />
+//                 Private
+//               </span>
+//             </div>
+//           </div>
 
-          {!requestSent ? (
-            <Button onClick={handleRequestAccess} className="w-full gap-2">
-              <Mail size={16} />
-              Request Access
-            </Button>
-          ) : (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDialogDescription>
-                Access request sent! The owner will review your request and
-                contact you if approved.
-              </AlertDialogDescription>
-            </Alert>
-          )}
-        </CardContent>
+//           {!requestSent ? (
+//             <Button onClick={handleRequestAccess} className="w-full gap-2">
+//               <Mail size={16} />
+//               Request Access
+//             </Button>
+//           ) : (
+//             <Alert>
+//               <AlertCircle className="h-4 w-4" />
+//               <AlertDialogDescription>
+//                 Access request sent! The owner will review your request and
+//                 contact you if approved.
+//               </AlertDialogDescription>
+//             </Alert>
+//           )}
+//         </CardContent>
 
-        <CardFooter className="flex justify-center border-t pt-6">
-          <p className="text-xs text-muted-foreground text-center">
-            Need help? Contact support@profyl.com
-          </p>
-        </CardFooter>
-      </Card>
-    </div>
-  );
-}
+//         <CardFooter className="flex justify-center border-t pt-6">
+//           <p className="text-xs text-muted-foreground text-center">
+//             Need help? Contact support@profyl.com
+//           </p>
+//         </CardFooter>
+//       </Card>
+//     </div>
+//   );
+// }
 
 export function PublicResumeView() {
   const { slug } = useParams<{ slug: string }>();
@@ -146,10 +139,6 @@ export function PublicResumeView() {
     );
   }
 
-  if(publicResume?.visibility === "PRIVATE"){
-    return <AccessDeniedPage profile={profile} resume={publicResume} />
-  }
-
   if (error || !publicResume) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
@@ -164,6 +153,7 @@ export function PublicResumeView() {
         </Card>
       </div>
     );
+    // return <NotFound />
   }
 
   // Transform resume data to match A4Props format

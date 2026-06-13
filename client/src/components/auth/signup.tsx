@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { signupSchema, type SignupValues } from "@/utils/validation";
 import { Link, useNavigate } from "react-router-dom";
 import { authService } from "@/api/services/auth.s";
+import { toast } from "sonner";
 
 type SignupErrors = Partial<Record<keyof SignupValues, string>>;
 
@@ -22,7 +23,6 @@ export function Signup() {
   const [values, setValues] = useState<SignupValues>({ email: "" });
   const [errors, setErrors] = useState<SignupErrors>({});
   const [loading, setLoading] = useState(false);
-  const [submittedEmail, setSubmittedEmail] = useState("");
   const navigate = useNavigate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,15 +30,14 @@ export function Signup() {
     const result = signupSchema.safeParse(values);
 
     if (!result.success) {
-      setSubmittedEmail("");
       setErrors(getSignupErrors(result.error));
+      toast.error("Signup Failed")
       return;
     }
 
     try {
       setLoading(true);
       setErrors({});
-      setSubmittedEmail(result.data.email);
       const response = await authService.signup(result.data);
       navigate("/verify-otp", {
         state: {
@@ -46,6 +45,7 @@ export function Signup() {
           activationToken: response.activationToken,
         },
       });
+      toast.success(`OTP sent to ${result.data.email}`);
     } finally {
       setLoading(false);
     }
@@ -89,12 +89,6 @@ export function Signup() {
                 </span>
               ) : null}
             </label>
-
-            {submittedEmail ? (
-              <div className="rounded-lg border border-profyl-teal/25 bg-profyl-teal/10 px-3 py-2 text-sm font-medium text-emerald-800">
-                OTP sent to {submittedEmail}
-              </div>
-            ) : null}
 
             <Button
               className="w-full"
