@@ -109,23 +109,23 @@ export function PublicResumeView() {
   );
 
   const { data: experiences = [] } = useExperienceQuery(
-    { profileId: profile?.id },
     { enabled: !!profile?.id },
+    { profileId: profile?.id },
   );
 
   const { data: education = [] } = useEducationQuery(
-    { profileId: profile?.id },
     { enabled: !!profile?.id },
+    { profileId: profile?.id },
   );
 
   const { data: projects = [] } = useProjectsQuery(
-    { profileId: profile?.id },
     { enabled: !!profile?.id },
+    { profileId: profile?.id },
   );
 
   const { data: certifications = [] } = useCertificationsQuery(
-    { profileId: profile?.id },
     { enabled: !!profile?.id },
+    { profileId: profile?.id },
   );
 
   const { groupedByCategory } = useProfileSkillsWithDetails(profile?.id);

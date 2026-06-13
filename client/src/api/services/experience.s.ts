@@ -61,8 +61,8 @@ const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
 export function useExperienceQuery(
-  filter?: { profileId?: string },
   options?: { enabled?: boolean },
+  filter?: { profileId?: string },
 ) {
   return useQuery({
     queryKey: ["experience", filter?.profileId],

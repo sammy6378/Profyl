@@ -59,8 +59,8 @@ const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
 export function useCertificationsQuery(
-  filter?: { profileId?: string },
   options?: { enabled?: boolean },
+  filter?: { profileId?: string },
 ) {
   return useQuery({
     queryKey: ["certifications", filter?.profileId],
