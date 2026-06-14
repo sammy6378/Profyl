@@ -51,6 +51,7 @@ import {
   SlidersHorizontal,
   Copy,
 } from "lucide-react";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -371,7 +372,12 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function CoverLetters() {
   const navigate = useNavigate();
-  const { data: letters = [], isLoading, isError } = useCoverLettersQuery();
+  const {profileId } = useCurrentProfile();
+  const {
+    data: letters = [],
+    isLoading,
+    isError,
+  } = useCoverLettersQuery({ enabled: !!profileId }, { profileId });
   const deleteMutation = useDeleteCoverLetterMutation();
 
   const [search, setSearch] = useState("");

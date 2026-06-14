@@ -21,7 +21,10 @@ type StepProps = {
 };
 
 export function ProjectsStep({ onBack, onNext, profileId }: StepProps) {
-  const { data: projects = [], isLoading } = useProjectsQuery();
+  const { data: projects = [], isLoading } = useProjectsQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
   const createProject = useCreateProjectMutation();
   const deleteProject = useDeleteProjectMutation();
   const { handleSubmit, register, reset } = useForm<ProjectFormValues>();

@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { ResumeService } from './resume.service';
 import { Prisma } from '../generated/client';
@@ -25,8 +26,8 @@ export class ResumeController {
   }
 
   @Get()
-  findAll() {
-    return this.resumeService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.resumeService.findAll(profileId!);
   }
 
   @Get(':slug')

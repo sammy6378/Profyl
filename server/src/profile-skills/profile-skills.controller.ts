@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { ProfileSkillsService } from './profile-skills.service';
 import {
@@ -27,8 +28,8 @@ export class ProfileSkillsController {
   }
 
   @Get()
-  findAll() {
-    return this.profileSkillsService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.profileSkillsService.findAll(profileId!);
   }
 
   @Get(':id')

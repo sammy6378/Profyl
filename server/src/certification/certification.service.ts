@@ -12,7 +12,12 @@ export class CertificationService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.certifications.findMany({
+        where: { profile_id: userId },
+      });
+    }
     return await this.dbService.certifications.findMany();
   }
 

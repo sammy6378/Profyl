@@ -6,31 +6,36 @@ import { DbService } from '../db/db.service';
 export class ProjectsService {
   constructor(private readonly dbService: DbService) {}
 
-  create(createProjectDto: Prisma.ProjectCreateInput) {
-    return this.dbService.project.create({
+  async create(createProjectDto: Prisma.ProjectCreateInput) {
+    return await this.dbService.project.create({
       data: createProjectDto,
     });
   }
 
-  findAll() {
-    return this.dbService.project.findMany();
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.project.findMany({
+        where: { profile_id: userId },
+      });
+    }
+    return await this.dbService.project.findMany();
   }
 
-  findOne(id: string) {
-    return this.dbService.project.findUnique({
+  async findOne(id: string) {
+    return await this.dbService.project.findUnique({
       where: { id },
     });
   }
 
-  update(id: string, updateProjectDto: Prisma.ProjectUpdateInput) {
-    return this.dbService.project.update({
+  async update(id: string, updateProjectDto: Prisma.ProjectUpdateInput) {
+    return await this.dbService.project.update({
       where: { id },
       data: updateProjectDto,
     });
   }
 
-  remove(id: string) {
-    return this.dbService.project.delete({
+  async remove(id: string) {
+    return await this.dbService.project.delete({
       where: { id },
     });
   }

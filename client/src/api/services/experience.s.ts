@@ -30,8 +30,16 @@ export type CreateExperiencePayload = {
 export type UpdateExperiencePayload = Partial<CreateExperiencePayload>;
 
 export const experienceService = {
-  getExperience() {
-    return getRequest<Experience[]>("experience");
+  getExperience(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<Experience[]>(
+      `experience${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getExperienceItem(id: string) {
@@ -66,7 +74,7 @@ export function useExperienceQuery(
 ) {
   return useQuery({
     queryKey: ["experience", filter?.profileId],
-    queryFn: () => experienceService.getExperience(),
+    queryFn: () => experienceService.getExperience(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

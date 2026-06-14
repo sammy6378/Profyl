@@ -30,8 +30,16 @@ export type CreateProjectPayload = {
 export type UpdateProjectPayload = Partial<CreateProjectPayload>;
 
 export const projectService = {
-  getProjects() {
-    return getRequest<Project[]>("projects");
+  getProjects(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+     return getRequest<Project[]>(
+       `projects${params.toString() ? `?${params.toString()}` : ""}`,
+     );
   },
 
   getProject(id: string) {
@@ -63,7 +71,7 @@ export function useProjectsQuery(
 ) {
   return useQuery({
     queryKey: ["projects", filter?.profileId],
-    queryFn: () => projectService.getProjects(),
+    queryFn: () => projectService.getProjects(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

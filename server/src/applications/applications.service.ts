@@ -12,7 +12,12 @@ export class ApplicationsService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.application.findMany({
+        where: { profile_id: userId },
+      });
+    }
     return await this.dbService.application.findMany();
   }
 

@@ -47,7 +47,6 @@ export type CreateResumePayload = {
   visibility?: ResumeVisibility;
 };
 
-
 export type ResumeProfile = {
   id: string;
   first_name: string;
@@ -61,8 +60,16 @@ export type ResumeProfile = {
 export type UpdateResumePayload = Partial<CreateResumePayload>;
 
 export const resumeService = {
-  getResumes() {
-    return getRequest<Resume[]>("resume");
+  getResumes(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<Resume[]>(
+      `resume${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getResume(id: string) {
@@ -84,11 +91,11 @@ export const resumeService = {
     return deleteRequest<void>(`resume/${encodeURIComponent(id)}`);
   },
 
-  getPublicResume(slug: string){
-    return getRequest<ResumeWithItems>(`resume/${slug}`)
+  getPublicResume(slug: string) {
+    return getRequest<ResumeWithItems>(`resume/${slug}`);
   },
 
-  getProfileViaResume(id: string){
+  getProfileViaResume(id: string) {
     return getRequest<Profile>(`resume/${id}/profile`);
   },
 
@@ -113,10 +120,13 @@ export const resumeService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useResumesQuery(options?: { enabled?: boolean }) {
+export function useResumesQuery(
+  options?: { enabled?: boolean },
+  filter?: { profileId?: string },
+) {
   return useQuery({
-    queryKey: ["resumes"],
-    queryFn: () => resumeService.getResumes(),
+    queryKey: ["resumes", filter?.profileId],
+    queryFn: () => resumeService.getResumes(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

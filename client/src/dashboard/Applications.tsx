@@ -69,8 +69,7 @@ import {
 } from "@/api/services/applications.s";
 import { useCoverLetterQuery, useCoverLettersQuery } from "@/api/services/cl.s";
 import { useResumesQuery } from "@/api/services/resume.s";
-import { useAuthStore } from "@/api/store/store";
-import { useProfileByAuthIdQuery } from "@/api/services/profile.s";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Status config
@@ -322,14 +321,16 @@ function AppFormDialog({
   onOpenChange: (o: boolean) => void;
   editingApp: Application | null;
 }) {
-  const user = useAuthStore((s) => s.user);
-  const { data: profile } = useProfileByAuthIdQuery(user?.userId, {
-    enabled: Boolean(user?.userId),
-  });
-  const profileId = profile?.id ?? "";
+  const { profileId } = useCurrentProfile();
 
-  const { data: resumes = [] } = useResumesQuery();
-  const { data: coverLetters = [] } = useCoverLettersQuery();
+  const { data: resumes = [] } = useResumesQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
+  const { data: coverLetters = [] } = useCoverLettersQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
 
   const createMut = useCreateApplicationMutation();
   const updateMut = useUpdateApplicationMutation();
@@ -393,7 +394,7 @@ function AppFormDialog({
   const onSubmit = async (data: AppFormData) => {
     try {
       const payload = {
-        profile_id: profileId,
+        profile_id: profileId!,
         resume_id: data.resume_id,
         cover_letter_id:
           data.cover_letter_id === "none" ? "" : data.cover_letter_id,
@@ -427,8 +428,8 @@ function AppFormDialog({
         className={cn(
           "flex flex-col gap-0 p-0 overflow-hidden",
           // responsive: full screen on mobile, capped on desktop
-          "w-full max-w-none sm:max-w-[560px]",
-          "max-h-[100dvh] sm:max-h-[92vh]",
+          "w-full max-w-none sm:max-w-140",
+          "max-h-dvh sm:max-h-[92vh]",
           "rounded-none sm:rounded-xl",
         )}
       >
@@ -613,7 +614,7 @@ function AppFormDialog({
             type="submit"
             size="sm"
             disabled={isPending}
-            className="min-w-[130px]"
+            className="min-w-32.5"
           >
             {isPending ? (
               <span className="flex items-center gap-1.5">
@@ -698,7 +699,11 @@ function ColumnEmpty({ label }: { label: string }) {
 // Kanban board
 // ─────────────────────────────────────────────────────────────────────────────
 export function ApplicationsKanban() {
-  const { data: applications = [], isLoading } = useApplicationsQuery();
+  const { profileId } = useCurrentProfile();
+  const { data: applications = [], isLoading } = useApplicationsQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
   const updateMut = useUpdateApplicationMutation();
   const deleteMut = useDeleteApplicationMutation();
 
@@ -787,7 +792,7 @@ export function ApplicationsKanban() {
                   key={col.id}
                   className={cn(
                     "flex flex-col border-r border-border",
-                    "flex-1 min-w-[210px] max-w-[280px]",
+                    "flex-1 min-w-52.5 max-w-70",
                     colIdx === 0 && "border-l border-border",
                   )}
                 >
@@ -824,7 +829,7 @@ export function ApplicationsKanban() {
                         {...provided.droppableProps}
                         className={cn(
                           "flex-1 overflow-y-auto p-2.5 space-y-2.5 transition-colors",
-                          snapshot.isDraggingOver && "bg-primary/[0.03]",
+                          snapshot.isDraggingOver && "bg-primary/3",
                         )}
                       >
                         {isLoading ? (

@@ -22,7 +22,10 @@ type StepProps = {
 };
 
 export function CertificationsStep({ isLast, onBack, onNext, profileId }: StepProps) {
-  const { data: certifications = [], isLoading } = useCertificationsQuery();
+  const { data: certifications = [], isLoading } = useCertificationsQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
   const createCertification = useCreateCertificationMutation();
   const deleteCertification = useDeleteCertificationMutation();
   const { handleSubmit, register, reset } = useForm<CertificationFormValues>();

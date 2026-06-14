@@ -22,7 +22,10 @@ type StepProps = {
 };
 
 export function ExperienceStep({ onBack, onNext, profileId }: StepProps) {
-  const { data: experience = [], isLoading } = useExperienceQuery();
+  const { data: experience = [], isLoading } = useExperienceQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
   const createExperience = useCreateExperienceMutation();
   const deleteExperience = useDeleteExperienceMutation();
   const { handleSubmit, register, reset } = useForm<ExperienceFormValues>();

@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { Prisma } from '../generated/client';
@@ -24,8 +25,8 @@ export class ProjectsController {
   }
 
   @Get()
-  findAll() {
-    return this.projectsService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.projectsService.findAll(profileId!);
   }
 
   @Get(':id')

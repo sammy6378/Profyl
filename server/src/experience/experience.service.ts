@@ -6,26 +6,33 @@ import { DbService } from '../db/db.service';
 export class ExperienceService {
   constructor(private readonly dbService: DbService) {}
 
-  create(createExperienceDto: Prisma.ExperienceCreateInput) {
-    return this.dbService.experience.create({ data: createExperienceDto });
+  async create(createExperienceDto: Prisma.ExperienceCreateInput) {
+    return await this.dbService.experience.create({
+      data: createExperienceDto,
+    });
   }
 
-  findAll() {
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.experience.findMany({
+        where: { profile_id: userId },
+      });
+    }
     return this.dbService.experience.findMany();
   }
 
-  findOne(id: string) {
-    return this.dbService.experience.findUnique({ where: { id } });
+  async findOne(id: string) {
+    return await this.dbService.experience.findUnique({ where: { id } });
   }
 
-  update(id: string, updateExperienceDto: Prisma.ExperienceUpdateInput) {
-    return this.dbService.experience.update({
+  async update(id: string, updateExperienceDto: Prisma.ExperienceUpdateInput) {
+    return await this.dbService.experience.update({
       where: { id },
       data: updateExperienceDto,
     });
   }
 
-  remove(id: string) {
-    return this.dbService.experience.delete({ where: { id } });
+  async remove(id: string) {
+    return await this.dbService.experience.delete({ where: { id } });
   }
 }

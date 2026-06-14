@@ -17,6 +17,7 @@ import { ApplicationsKanban } from "./dashboard/Applications";
 import { PublicResumeView } from "./share/publicResume";
 import {Dash} from "./dashboard";
 import { PublicCoverLetterView } from "./share/publicCoverLetter";
+import Analytics from "./dashboard/Analytics";
 
 function App() {
   return (
@@ -46,7 +47,7 @@ function App() {
         <Route path="r/cover-letter/new" element={<CoverLetterEditor />} />
         <Route path="r/cover-letter/:id" element={<CoverLetterEditor />} />
         <Route path="applications" element={<ApplicationsKanban />} />
-        <Route path="analytics" element={<Signin />} />
+        <Route path="analytics" element={<Analytics />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
       <Route path="r/:slug" element={<PublicResumeView />} />

@@ -59,6 +59,7 @@ import {
   SlidersHorizontal,
   CalendarDays,
 } from "lucide-react";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -412,7 +413,12 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function Resumes() {
   const navigate = useNavigate();
-  const { data: resumes = [], isLoading, isError } = useResumesQuery();
+  const {profileId } = useCurrentProfile();
+  const {
+    data: resumes = [],
+    isLoading,
+    isError,
+  } = useResumesQuery({ enabled: !!profileId }, { profileId });
   const deleteMutation = useDeleteResumeMutation();
 
   // Filter + search state

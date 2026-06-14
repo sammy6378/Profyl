@@ -31,7 +31,12 @@ export class ProfileSkillsService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.profileSkill.findMany({
+        where: { profile_id: userId },
+      });
+    }
     return await this.dbService.profileSkill.findMany();
   }
 

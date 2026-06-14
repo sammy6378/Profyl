@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { ExperienceService } from './experience.service';
 import { Prisma } from '../generated/client';
@@ -24,8 +25,8 @@ export class ExperienceController {
   }
 
   @Get()
-  findAll() {
-    return this.experienceService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.experienceService.findAll(profileId!);
   }
 
   @Get(':id')

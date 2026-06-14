@@ -16,9 +16,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { useProfileByAuthIdQuery } from "@/api/services/profile.s";
-import { useAuthStore } from "@/api/store/store";
 import { ResumeReadyDialog } from "@/components/Resumedialog";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 const STEPS = [
   { key: "skills", label: "Skills", icon: Sparkles },
@@ -32,13 +31,7 @@ export default function ResumeBuilder() {
   const [activeStep, setActiveStep] = useState(0);
   const [showResumeReady, setShowResumeReady] = useState(false); // ← new
 
-  const user = useAuthStore((state) => state.user);
-  const {
-    data: profile,
-    isLoading,
-    isError,
-  } = useProfileByAuthIdQuery(user?.userId, { enabled: Boolean(user?.userId) });
-  const profileId = profile?.id;
+  const { profileId, isLoading, isError } = useCurrentProfile();
 
   const currentStep = STEPS[activeStep];
   const progress = useMemo(

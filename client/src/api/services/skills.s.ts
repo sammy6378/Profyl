@@ -41,9 +41,16 @@ export type CreateSkillPayload = {
 export type UpdateSkillPayload = Partial<CreateSkillPayload>;
 
 export const skillService = {
-  // ProfileSkill endpoints
-  getProfileSkills() {
-    return getRequest<ProfileSkill[]>("profile-skills");
+  getProfileSkills(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<ProfileSkill[]>(
+      `profile-skills${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getProfileSkill(id: string) {
@@ -103,7 +110,7 @@ export function useProfileSkillsQuery(options?: {
 }) {
   return useQuery({
     queryKey: ["profile-skills", options?.profileId],
-    queryFn: () => skillService.getProfileSkills(),
+    queryFn: () => skillService.getProfileSkills(options?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

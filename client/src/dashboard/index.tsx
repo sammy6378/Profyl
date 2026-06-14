@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { format, parseISO, subDays, isAfter } from "date-fns";
@@ -13,11 +14,11 @@ import {
   Cell,
 } from "recharts";
 import { cn } from "@/lib/utils";
-
-import { useAuthStore } from "@/api/store/store";
-import { useProfileByAuthIdQuery } from "@/api/services/profile.s";
 import { useResumesQuery, type Resume } from "@/api/services/resume.s";
-import { useApplicationsQuery, type Application } from "@/api/services/applications.s";
+import {
+  useApplicationsQuery,
+  type Application,
+} from "@/api/services/applications.s";
 import { useCoverLettersQuery } from "@/api/services/cl.s";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +38,7 @@ import {
   Globe,
   Lock,
 } from "lucide-react";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -759,19 +761,19 @@ function QuickActions() {
 // Page
 // ─────────────────────────────────────────────────────────────────────────────
 export function Dash() {
-  const user = useAuthStore((s) => s.user);
-
-  const { data: profile, isLoading: pLoading } = useProfileByAuthIdQuery(
-    user?.userId,
-    {
-      enabled: Boolean(user?.userId),
-    },
+  const { profileId, isLoading: pLoading, profile } = useCurrentProfile();
+  const { data: resumes = [], isLoading: rLoading } = useResumesQuery(
+    { enabled: !!profileId },
+    { profileId },
   );
-  const { data: resumes = [], isLoading: rLoading } = useResumesQuery();
-  const { data: applications = [], isLoading: aLoading } =
-    useApplicationsQuery();
-  const { data: coverLetters = [], isLoading: cLoading } =
-    useCoverLettersQuery();
+  const { data: applications = [], isLoading: aLoading } = useApplicationsQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
+  const { data: coverLetters = [], isLoading: cLoading } = useCoverLettersQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
 
   const anyLoading = pLoading || rLoading || aLoading || cLoading;
 

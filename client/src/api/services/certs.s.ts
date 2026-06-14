@@ -28,8 +28,16 @@ export type CreateCertificationPayload = {
 export type UpdateCertificationPayload = Partial<CreateCertificationPayload>;
 
 export const certificationService = {
-  getCertifications() {
-    return getRequest<Certification[]>("certification");
+  getCertifications(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<Certification[]>(
+      `certification${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getCertification(id: string) {
@@ -64,7 +72,7 @@ export function useCertificationsQuery(
 ) {
   return useQuery({
     queryKey: ["certifications", filter?.profileId],
-    queryFn: () => certificationService.getCertifications(),
+    queryFn: () => certificationService.getCertifications(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

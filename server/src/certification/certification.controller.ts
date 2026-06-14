@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { CertificationService } from './certification.service';
 import { Prisma } from '../generated/client';
@@ -24,8 +25,8 @@ export class CertificationController {
   }
 
   @Get()
-  findAll() {
-    return this.certificationService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.certificationService.findAll(profileId!);
   }
 
   @Get(':id')

@@ -50,8 +50,16 @@ export type CreateApplicationPayload = {
 export type UpdateApplicationPayload = Partial<CreateApplicationPayload>;
 
 export const applicationService = {
-  getApplications() {
-    return getRequest<Application[]>("applications");
+  getApplications(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<Application[]>(
+      `applications${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getApplication(id: string) {
@@ -80,10 +88,13 @@ export const applicationService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useApplicationsQuery(options?: { enabled?: boolean }) {
+export function useApplicationsQuery(
+  options?: { enabled?: boolean },
+  filter?: { profileId?: string },
+) {
   return useQuery({
-    queryKey: ["applications"],
-    queryFn: () => applicationService.getApplications(),
+    queryKey: ["applications", filter?.profileId],
+    queryFn: () => applicationService.getApplications(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

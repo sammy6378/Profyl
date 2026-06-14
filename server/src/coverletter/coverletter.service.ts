@@ -12,7 +12,12 @@ export class CoverletterService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: string) {
+    if (userId) {
+      return await this.dbService.coverLetter.findMany({
+        where: { profile_id: userId },
+      });
+    }
     return await this.dbService.coverLetter.findMany();
   }
 

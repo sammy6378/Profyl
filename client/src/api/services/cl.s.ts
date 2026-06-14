@@ -33,8 +33,16 @@ export type CreateCoverLetterPayload = {
 export type UpdateCoverLetterPayload = Partial<CreateCoverLetterPayload>;
 
 export const coverletterService = {
-  getCoverLetters() {
-    return getRequest<CoverLetter[]>("coverletter");
+  getCoverLetters(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<CoverLetter[]>(
+      `coverletter${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getPublicCoverLetter(slug: string) {
@@ -67,10 +75,13 @@ export const coverletterService = {
 const DEFAULT_STALE = 1000 * 60;
 const DEFAULT_GC = 1000 * 60 * 5;
 
-export function useCoverLettersQuery(options?: { enabled?: boolean }) {
+export function useCoverLettersQuery(
+  options?: { enabled?: boolean },
+  filter?: { profileId?: string },
+) {
   return useQuery({
-    queryKey: ["coverletters"],
-    queryFn: () => coverletterService.getCoverLetters(),
+    queryKey: ["coverletters", filter?.profileId],
+    queryFn: () => coverletterService.getCoverLetters(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,

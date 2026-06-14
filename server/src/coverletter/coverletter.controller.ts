@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UsePipes,
+  Query,
 } from '@nestjs/common';
 import { CoverletterService } from './coverletter.service';
 import { Prisma } from '../generated/client';
@@ -25,8 +26,8 @@ export class CoverletterController {
   }
 
   @Get()
-  findAll() {
-    return this.coverletterService.findAll();
+  findAll(@Query('profileId') profileId?: string) {
+    return this.coverletterService.findAll(profileId!);
   }
 
   @Get(':slug')

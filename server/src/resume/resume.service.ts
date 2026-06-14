@@ -12,7 +12,12 @@ export class ResumeService {
     });
   }
 
-  async findAll() {
+  async findAll(profileId: string) {
+    if (profileId) {
+      return await this.dbService.resume.findMany({
+        where: { profile_id: profileId },
+      });
+    }
     return await this.dbService.resume.findMany();
   }
 

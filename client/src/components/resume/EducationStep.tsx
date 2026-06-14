@@ -21,7 +21,10 @@ type StepProps = {
 };
 
 export function EducationStep({ onBack, onNext, profileId }: StepProps) {
-  const { data: education = [], isLoading } = useEducationQuery();
+  const { data: education = [], isLoading } = useEducationQuery(
+    { enabled: !!profileId },
+    { profileId },
+  );
   const createEducation = useCreateEducationMutation();
   const deleteEducation = useDeleteEducationMutation();
   const { handleSubmit, register, reset } = useForm<EducationFormValues>({

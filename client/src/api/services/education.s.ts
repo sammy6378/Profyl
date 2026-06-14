@@ -30,8 +30,16 @@ export type CreateEducationPayload = {
 export type UpdateEducationPayload = Partial<CreateEducationPayload>;
 
 export const educationService = {
-  getEducation() {
-    return getRequest<Education[]>("education");
+  getEducation(profileId?: string) {
+    const params = new URLSearchParams();
+
+    if (profileId) {
+      params.append("profileId", profileId);
+    }
+
+    return getRequest<Education[]>(
+      `education${params.toString() ? `?${params.toString()}` : ""}`,
+    );
   },
 
   getEducationItem(id: string) {
@@ -63,7 +71,7 @@ export function useEducationQuery(
 ) {
   return useQuery({
     queryKey: ["education", filter?.profileId],
-    queryFn: () => educationService.getEducation(),
+    queryFn: () => educationService.getEducation(filter?.profileId),
     staleTime: DEFAULT_STALE,
     gcTime: DEFAULT_GC,
     enabled: options?.enabled ?? true,
