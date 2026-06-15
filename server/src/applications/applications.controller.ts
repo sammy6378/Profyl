@@ -8,17 +8,23 @@ import {
   Delete,
   UsePipes,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApplicationsService } from './applications.service';
 import { Prisma } from '../generated/client';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { applicationSchema } from '../../utils/validation';
+import { AuthGuard } from '@nestjs/passport';
+import { SubscriptionGuard } from '../subscription/guards/subscription.guard';
+import { RequireSubscriptionAction } from '../subscription/decorators/subscription.decorator';
 
 @Controller('applications')
 export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
   @Post()
+  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @RequireSubscriptionAction('create_application')
   @UsePipes(new ZodValidationPipe(applicationSchema))
   create(@Body() createApplicationDto: Prisma.ApplicationCreateInput) {
     return this.applicationsService.create(createApplicationDto);

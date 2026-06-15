@@ -29,6 +29,9 @@ export type AuthMinAggregateOutputType = {
   email: string | null
   password: string | null
   role: $Enums.Role | null
+  account_status: $Enums.AccountStatus | null
+  is_email_verified: boolean | null
+  is_phone_verified: boolean | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -38,6 +41,9 @@ export type AuthMaxAggregateOutputType = {
   email: string | null
   password: string | null
   role: $Enums.Role | null
+  account_status: $Enums.AccountStatus | null
+  is_email_verified: boolean | null
+  is_phone_verified: boolean | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -47,6 +53,9 @@ export type AuthCountAggregateOutputType = {
   email: number
   password: number
   role: number
+  account_status: number
+  is_email_verified: number
+  is_phone_verified: number
   created_at: number
   updated_at: number
   _all: number
@@ -58,6 +67,9 @@ export type AuthMinAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  account_status?: true
+  is_email_verified?: true
+  is_phone_verified?: true
   created_at?: true
   updated_at?: true
 }
@@ -67,6 +79,9 @@ export type AuthMaxAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  account_status?: true
+  is_email_verified?: true
+  is_phone_verified?: true
   created_at?: true
   updated_at?: true
 }
@@ -76,6 +91,9 @@ export type AuthCountAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  account_status?: true
+  is_email_verified?: true
+  is_phone_verified?: true
   created_at?: true
   updated_at?: true
   _all?: true
@@ -158,6 +176,9 @@ export type AuthGroupByOutputType = {
   email: string
   password: string
   role: $Enums.Role
+  account_status: $Enums.AccountStatus
+  is_email_verified: boolean
+  is_phone_verified: boolean
   created_at: Date
   updated_at: Date
   _count: AuthCountAggregateOutputType | null
@@ -188,9 +209,16 @@ export type AuthWhereInput = {
   email?: Prisma.StringFilter<"Auth"> | string
   password?: Prisma.StringFilter<"Auth"> | string
   role?: Prisma.EnumRoleFilter<"Auth"> | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFilter<"Auth"> | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFilter<"Auth"> | boolean
+  is_phone_verified?: Prisma.BoolFilter<"Auth"> | boolean
   created_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
+  Subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
+  Payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
+  StudentVerification?: Prisma.XOR<Prisma.StudentVerificationNullableScalarRelationFilter, Prisma.StudentVerificationWhereInput> | null
 }
 
 export type AuthOrderByWithRelationInput = {
@@ -198,9 +226,16 @@ export type AuthOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  account_status?: Prisma.SortOrder
+  is_email_verified?: Prisma.SortOrder
+  is_phone_verified?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   Profile?: Prisma.ProfileOrderByWithRelationInput
+  Subscription?: Prisma.SubscriptionOrderByWithRelationInput
+  Payment?: Prisma.PaymentOrderByWithRelationInput
+  CouponUsage?: Prisma.CouponUsageOrderByWithRelationInput
+  StudentVerification?: Prisma.StudentVerificationOrderByWithRelationInput
 }
 
 export type AuthWhereUniqueInput = Prisma.AtLeast<{
@@ -211,9 +246,16 @@ export type AuthWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AuthWhereInput | Prisma.AuthWhereInput[]
   password?: Prisma.StringFilter<"Auth"> | string
   role?: Prisma.EnumRoleFilter<"Auth"> | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFilter<"Auth"> | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFilter<"Auth"> | boolean
+  is_phone_verified?: Prisma.BoolFilter<"Auth"> | boolean
   created_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
+  Subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
+  Payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
+  StudentVerification?: Prisma.XOR<Prisma.StudentVerificationNullableScalarRelationFilter, Prisma.StudentVerificationWhereInput> | null
 }, "id" | "email">
 
 export type AuthOrderByWithAggregationInput = {
@@ -221,6 +263,9 @@ export type AuthOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  account_status?: Prisma.SortOrder
+  is_email_verified?: Prisma.SortOrder
+  is_phone_verified?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _count?: Prisma.AuthCountOrderByAggregateInput
@@ -236,6 +281,9 @@ export type AuthScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"Auth"> | string
   password?: Prisma.StringWithAggregatesFilter<"Auth"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"Auth"> | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusWithAggregatesFilter<"Auth"> | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolWithAggregatesFilter<"Auth"> | boolean
+  is_phone_verified?: Prisma.BoolWithAggregatesFilter<"Auth"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Auth"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Auth"> | Date | string
 }
@@ -245,9 +293,16 @@ export type AuthCreateInput = {
   email: string
   password: string
   role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
 
 export type AuthUncheckedCreateInput = {
@@ -255,9 +310,16 @@ export type AuthUncheckedCreateInput = {
   email: string
   password: string
   role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: Date | string
   updated_at?: Date | string
   Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthUpdateInput = {
@@ -265,9 +327,16 @@ export type AuthUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUncheckedUpdateInput = {
@@ -275,9 +344,16 @@ export type AuthUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type AuthCreateManyInput = {
@@ -285,6 +361,9 @@ export type AuthCreateManyInput = {
   email: string
   password: string
   role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: Date | string
   updated_at?: Date | string
 }
@@ -294,6 +373,9 @@ export type AuthUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -303,6 +385,9 @@ export type AuthUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -312,6 +397,9 @@ export type AuthCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  account_status?: Prisma.SortOrder
+  is_email_verified?: Prisma.SortOrder
+  is_phone_verified?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -321,6 +409,9 @@ export type AuthMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  account_status?: Prisma.SortOrder
+  is_email_verified?: Prisma.SortOrder
+  is_phone_verified?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -330,6 +421,9 @@ export type AuthMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  account_status?: Prisma.SortOrder
+  is_email_verified?: Prisma.SortOrder
+  is_phone_verified?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -341,6 +435,70 @@ export type AuthScalarRelationFilter = {
 
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
+}
+
+export type EnumAccountStatusFieldUpdateOperationsInput = {
+  set?: $Enums.AccountStatus
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type AuthCreateNestedOneWithoutSubscriptionInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutSubscriptionInput, Prisma.AuthUncheckedCreateWithoutSubscriptionInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutSubscriptionInput
+  connect?: Prisma.AuthWhereUniqueInput
+}
+
+export type AuthUpdateOneRequiredWithoutSubscriptionNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutSubscriptionInput, Prisma.AuthUncheckedCreateWithoutSubscriptionInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutSubscriptionInput
+  upsert?: Prisma.AuthUpsertWithoutSubscriptionInput
+  connect?: Prisma.AuthWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUpdateToOneWithWhereWithoutSubscriptionInput, Prisma.AuthUpdateWithoutSubscriptionInput>, Prisma.AuthUncheckedUpdateWithoutSubscriptionInput>
+}
+
+export type AuthCreateNestedOneWithoutPaymentInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutPaymentInput, Prisma.AuthUncheckedCreateWithoutPaymentInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutPaymentInput
+  connect?: Prisma.AuthWhereUniqueInput
+}
+
+export type AuthUpdateOneRequiredWithoutPaymentNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutPaymentInput, Prisma.AuthUncheckedCreateWithoutPaymentInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutPaymentInput
+  upsert?: Prisma.AuthUpsertWithoutPaymentInput
+  connect?: Prisma.AuthWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUpdateToOneWithWhereWithoutPaymentInput, Prisma.AuthUpdateWithoutPaymentInput>, Prisma.AuthUncheckedUpdateWithoutPaymentInput>
+}
+
+export type AuthCreateNestedOneWithoutStudentVerificationInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutStudentVerificationInput, Prisma.AuthUncheckedCreateWithoutStudentVerificationInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutStudentVerificationInput
+  connect?: Prisma.AuthWhereUniqueInput
+}
+
+export type AuthUpdateOneRequiredWithoutStudentVerificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutStudentVerificationInput, Prisma.AuthUncheckedCreateWithoutStudentVerificationInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutStudentVerificationInput
+  upsert?: Prisma.AuthUpsertWithoutStudentVerificationInput
+  connect?: Prisma.AuthWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUpdateToOneWithWhereWithoutStudentVerificationInput, Prisma.AuthUpdateWithoutStudentVerificationInput>, Prisma.AuthUncheckedUpdateWithoutStudentVerificationInput>
+}
+
+export type AuthCreateNestedOneWithoutCouponUsageInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutCouponUsageInput, Prisma.AuthUncheckedCreateWithoutCouponUsageInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutCouponUsageInput
+  connect?: Prisma.AuthWhereUniqueInput
+}
+
+export type AuthUpdateOneRequiredWithoutCouponUsageNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthCreateWithoutCouponUsageInput, Prisma.AuthUncheckedCreateWithoutCouponUsageInput>
+  connectOrCreate?: Prisma.AuthCreateOrConnectWithoutCouponUsageInput
+  upsert?: Prisma.AuthUpsertWithoutCouponUsageInput
+  connect?: Prisma.AuthWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUpdateToOneWithWhereWithoutCouponUsageInput, Prisma.AuthUpdateWithoutCouponUsageInput>, Prisma.AuthUncheckedUpdateWithoutCouponUsageInput>
 }
 
 export type AuthCreateNestedOneWithoutProfileInput = {
@@ -357,13 +515,340 @@ export type AuthUpdateOneRequiredWithoutProfileNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AuthUpdateToOneWithWhereWithoutProfileInput, Prisma.AuthUpdateWithoutProfileInput>, Prisma.AuthUncheckedUpdateWithoutProfileInput>
 }
 
+export type AuthCreateWithoutSubscriptionInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
+}
+
+export type AuthUncheckedCreateWithoutSubscriptionInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type AuthCreateOrConnectWithoutSubscriptionInput = {
+  where: Prisma.AuthWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthCreateWithoutSubscriptionInput, Prisma.AuthUncheckedCreateWithoutSubscriptionInput>
+}
+
+export type AuthUpsertWithoutSubscriptionInput = {
+  update: Prisma.XOR<Prisma.AuthUpdateWithoutSubscriptionInput, Prisma.AuthUncheckedUpdateWithoutSubscriptionInput>
+  create: Prisma.XOR<Prisma.AuthCreateWithoutSubscriptionInput, Prisma.AuthUncheckedCreateWithoutSubscriptionInput>
+  where?: Prisma.AuthWhereInput
+}
+
+export type AuthUpdateToOneWithWhereWithoutSubscriptionInput = {
+  where?: Prisma.AuthWhereInput
+  data: Prisma.XOR<Prisma.AuthUpdateWithoutSubscriptionInput, Prisma.AuthUncheckedUpdateWithoutSubscriptionInput>
+}
+
+export type AuthUpdateWithoutSubscriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
+}
+
+export type AuthUncheckedUpdateWithoutSubscriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type AuthCreateWithoutPaymentInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
+}
+
+export type AuthUncheckedCreateWithoutPaymentInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type AuthCreateOrConnectWithoutPaymentInput = {
+  where: Prisma.AuthWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthCreateWithoutPaymentInput, Prisma.AuthUncheckedCreateWithoutPaymentInput>
+}
+
+export type AuthUpsertWithoutPaymentInput = {
+  update: Prisma.XOR<Prisma.AuthUpdateWithoutPaymentInput, Prisma.AuthUncheckedUpdateWithoutPaymentInput>
+  create: Prisma.XOR<Prisma.AuthCreateWithoutPaymentInput, Prisma.AuthUncheckedCreateWithoutPaymentInput>
+  where?: Prisma.AuthWhereInput
+}
+
+export type AuthUpdateToOneWithWhereWithoutPaymentInput = {
+  where?: Prisma.AuthWhereInput
+  data: Prisma.XOR<Prisma.AuthUpdateWithoutPaymentInput, Prisma.AuthUncheckedUpdateWithoutPaymentInput>
+}
+
+export type AuthUpdateWithoutPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
+}
+
+export type AuthUncheckedUpdateWithoutPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type AuthCreateWithoutStudentVerificationInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
+}
+
+export type AuthUncheckedCreateWithoutStudentVerificationInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type AuthCreateOrConnectWithoutStudentVerificationInput = {
+  where: Prisma.AuthWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthCreateWithoutStudentVerificationInput, Prisma.AuthUncheckedCreateWithoutStudentVerificationInput>
+}
+
+export type AuthUpsertWithoutStudentVerificationInput = {
+  update: Prisma.XOR<Prisma.AuthUpdateWithoutStudentVerificationInput, Prisma.AuthUncheckedUpdateWithoutStudentVerificationInput>
+  create: Prisma.XOR<Prisma.AuthCreateWithoutStudentVerificationInput, Prisma.AuthUncheckedCreateWithoutStudentVerificationInput>
+  where?: Prisma.AuthWhereInput
+}
+
+export type AuthUpdateToOneWithWhereWithoutStudentVerificationInput = {
+  where?: Prisma.AuthWhereInput
+  data: Prisma.XOR<Prisma.AuthUpdateWithoutStudentVerificationInput, Prisma.AuthUncheckedUpdateWithoutStudentVerificationInput>
+}
+
+export type AuthUpdateWithoutStudentVerificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
+}
+
+export type AuthUncheckedUpdateWithoutStudentVerificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type AuthCreateWithoutCouponUsageInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
+}
+
+export type AuthUncheckedCreateWithoutCouponUsageInput = {
+  id?: string
+  email: string
+  password: string
+  role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
+  Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type AuthCreateOrConnectWithoutCouponUsageInput = {
+  where: Prisma.AuthWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthCreateWithoutCouponUsageInput, Prisma.AuthUncheckedCreateWithoutCouponUsageInput>
+}
+
+export type AuthUpsertWithoutCouponUsageInput = {
+  update: Prisma.XOR<Prisma.AuthUpdateWithoutCouponUsageInput, Prisma.AuthUncheckedUpdateWithoutCouponUsageInput>
+  create: Prisma.XOR<Prisma.AuthCreateWithoutCouponUsageInput, Prisma.AuthUncheckedCreateWithoutCouponUsageInput>
+  where?: Prisma.AuthWhereInput
+}
+
+export type AuthUpdateToOneWithWhereWithoutCouponUsageInput = {
+  where?: Prisma.AuthWhereInput
+  data: Prisma.XOR<Prisma.AuthUpdateWithoutCouponUsageInput, Prisma.AuthUncheckedUpdateWithoutCouponUsageInput>
+}
+
+export type AuthUpdateWithoutCouponUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
+}
+
+export type AuthUncheckedUpdateWithoutCouponUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
+  Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
+}
+
 export type AuthCreateWithoutProfileInput = {
   id?: string
   email: string
   password: string
   role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: Date | string
   updated_at?: Date | string
+  Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
 
 export type AuthUncheckedCreateWithoutProfileInput = {
@@ -371,8 +856,15 @@ export type AuthUncheckedCreateWithoutProfileInput = {
   email: string
   password: string
   role?: $Enums.Role
+  account_status?: $Enums.AccountStatus
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: Date | string
   updated_at?: Date | string
+  Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type AuthCreateOrConnectWithoutProfileInput = {
@@ -396,8 +888,15 @@ export type AuthUpdateWithoutProfileInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
 
 export type AuthUncheckedUpdateWithoutProfileInput = {
@@ -405,8 +904,15 @@ export type AuthUncheckedUpdateWithoutProfileInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  account_status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  is_email_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_phone_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
+  StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -416,9 +922,16 @@ export type AuthSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   email?: boolean
   password?: boolean
   role?: boolean
+  account_status?: boolean
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: boolean
   updated_at?: boolean
   Profile?: boolean | Prisma.Auth$ProfileArgs<ExtArgs>
+  Subscription?: boolean | Prisma.Auth$SubscriptionArgs<ExtArgs>
+  Payment?: boolean | Prisma.Auth$PaymentArgs<ExtArgs>
+  CouponUsage?: boolean | Prisma.Auth$CouponUsageArgs<ExtArgs>
+  StudentVerification?: boolean | Prisma.Auth$StudentVerificationArgs<ExtArgs>
 }, ExtArgs["result"]["auth"]>
 
 export type AuthSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -426,6 +939,9 @@ export type AuthSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   password?: boolean
   role?: boolean
+  account_status?: boolean
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: boolean
   updated_at?: boolean
 }, ExtArgs["result"]["auth"]>
@@ -435,6 +951,9 @@ export type AuthSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   password?: boolean
   role?: boolean
+  account_status?: boolean
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: boolean
   updated_at?: boolean
 }, ExtArgs["result"]["auth"]>
@@ -444,13 +963,20 @@ export type AuthSelectScalar = {
   email?: boolean
   password?: boolean
   role?: boolean
+  account_status?: boolean
+  is_email_verified?: boolean
+  is_phone_verified?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type AuthOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "role" | "created_at" | "updated_at", ExtArgs["result"]["auth"]>
+export type AuthOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "role" | "account_status" | "is_email_verified" | "is_phone_verified" | "created_at" | "updated_at", ExtArgs["result"]["auth"]>
 export type AuthInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Profile?: boolean | Prisma.Auth$ProfileArgs<ExtArgs>
+  Subscription?: boolean | Prisma.Auth$SubscriptionArgs<ExtArgs>
+  Payment?: boolean | Prisma.Auth$PaymentArgs<ExtArgs>
+  CouponUsage?: boolean | Prisma.Auth$CouponUsageArgs<ExtArgs>
+  StudentVerification?: boolean | Prisma.Auth$StudentVerificationArgs<ExtArgs>
 }
 export type AuthIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 export type AuthIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -459,12 +985,19 @@ export type $AuthPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Auth"
   objects: {
     Profile: Prisma.$ProfilePayload<ExtArgs> | null
+    Subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
+    Payment: Prisma.$PaymentPayload<ExtArgs> | null
+    CouponUsage: Prisma.$CouponUsagePayload<ExtArgs> | null
+    StudentVerification: Prisma.$StudentVerificationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
     password: string
     role: $Enums.Role
+    account_status: $Enums.AccountStatus
+    is_email_verified: boolean
+    is_phone_verified: boolean
     created_at: Date
     updated_at: Date
   }, ExtArgs["result"]["auth"]>
@@ -862,6 +1395,10 @@ readonly fields: AuthFieldRefs;
 export interface Prisma__AuthClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   Profile<T extends Prisma.Auth$ProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$ProfileArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  Subscription<T extends Prisma.Auth$SubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$SubscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  Payment<T extends Prisma.Auth$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$PaymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  CouponUsage<T extends Prisma.Auth$CouponUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$CouponUsageArgs<ExtArgs>>): Prisma.Prisma__CouponUsageClient<runtime.Types.Result.GetResult<Prisma.$CouponUsagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  StudentVerification<T extends Prisma.Auth$StudentVerificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$StudentVerificationArgs<ExtArgs>>): Prisma.Prisma__StudentVerificationClient<runtime.Types.Result.GetResult<Prisma.$StudentVerificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -895,6 +1432,9 @@ export interface AuthFieldRefs {
   readonly email: Prisma.FieldRef<"Auth", 'String'>
   readonly password: Prisma.FieldRef<"Auth", 'String'>
   readonly role: Prisma.FieldRef<"Auth", 'Role'>
+  readonly account_status: Prisma.FieldRef<"Auth", 'AccountStatus'>
+  readonly is_email_verified: Prisma.FieldRef<"Auth", 'Boolean'>
+  readonly is_phone_verified: Prisma.FieldRef<"Auth", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"Auth", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Auth", 'DateTime'>
 }
@@ -1306,6 +1846,82 @@ export type Auth$ProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   include?: Prisma.ProfileInclude<ExtArgs> | null
   where?: Prisma.ProfileWhereInput
+}
+
+/**
+ * Auth.Subscription
+ */
+export type Auth$SubscriptionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subscription
+   */
+  select?: Prisma.SubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subscription
+   */
+  omit?: Prisma.SubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionWhereInput
+}
+
+/**
+ * Auth.Payment
+ */
+export type Auth$PaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * Auth.CouponUsage
+ */
+export type Auth$CouponUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CouponUsage
+   */
+  select?: Prisma.CouponUsageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CouponUsage
+   */
+  omit?: Prisma.CouponUsageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CouponUsageInclude<ExtArgs> | null
+  where?: Prisma.CouponUsageWhereInput
+}
+
+/**
+ * Auth.StudentVerification
+ */
+export type Auth$StudentVerificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentVerification
+   */
+  select?: Prisma.StudentVerificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentVerification
+   */
+  omit?: Prisma.StudentVerificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentVerificationInclude<ExtArgs> | null
+  where?: Prisma.StudentVerificationWhereInput
 }
 
 /**

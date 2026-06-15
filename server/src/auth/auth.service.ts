@@ -5,12 +5,18 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as Bcrypt from 'bcryptjs';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../generated/client';
+import {
+  BillingCycle,
+  Plan,
+  Prisma,
+  SubscriptionStatus,
+} from '../generated/client';
 import { DbService } from '../db/db.service';
 import { MailService } from '../mail/mail.service';
 import { Role } from '../../@types/user';
+import { SubscriptionService } from '../subscription/subscription.service';
 
 interface decodedToken {
   id: string;
@@ -28,19 +34,23 @@ export class AuthService {
     private readonly dbService: DbService,
     private jwtService: JwtService,
     private mailService: MailService,
+    private subscriptionService: SubscriptionService,
     private readonly configService: ConfigService,
   ) {}
 
   // token for reset email
   private async createResetToken(id: string, email: string) {
+    const payload = { id, email };
+    const options: JwtSignOptions = {
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+      expiresIn: this.configService.getOrThrow<'4h'>(
+        'JWT_ACCESS_EXPIRATION_TIME',
+      ),
+    };
+
     const token = await this.jwtService.signAsync(
-      { id, email },
-      {
-        secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
-        expiresIn: this.configService.getOrThrow<number>(
-          'JWT_ACCESS_EXPIRATION_TIME',
-        ),
-      },
+      payload as Record<string, any>,
+      options,
     );
     return { resetToken: token };
   }
@@ -66,28 +76,24 @@ export class AuthService {
 
   // create tokens
   private async createTokens(id: string, email: string) {
+    const accessOptions: JwtSignOptions = {
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+      expiresIn: this.configService.getOrThrow<'4h'>(
+        'JWT_ACCESS_EXPIRATION_TIME',
+      ),
+    };
+    const refreshOptions: JwtSignOptions = {
+      secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      expiresIn: this.configService.getOrThrow<'4h'>(
+        'JWT_REFRESH_EXPIRATION_TIME',
+      ),
+    };
     const [at, rt] = await Promise.all([
       // Generate access token
-      this.jwtService.signAsync(
-        { sub: id, email },
-        {
-          secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
-          expiresIn: this.configService.getOrThrow<number>(
-            'JWT_ACCESS_EXPIRATION_TIME',
-          ),
-        },
-      ),
+      this.jwtService.signAsync({ sub: id, email }, accessOptions),
 
       // generate refresh token
-      this.jwtService.signAsync(
-        { sub: id, email },
-        {
-          secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
-          expiresIn: this.configService.getOrThrow<number>(
-            'JWT_REFRESH_EXPIRATION_TIME',
-          ),
-        },
-      ),
+      this.jwtService.signAsync({ sub: id, email }, refreshOptions),
     ]);
 
     // return the tokens
@@ -183,8 +189,19 @@ export class AuthService {
           email: decoded.email,
           password: hashedPassword,
           role: (decoded.role || 'USER') as Role,
+          is_email_verified: true,
         },
       });
+
+      if (user) {
+        // create subscription
+        await this.subscriptionService.createSubscription({
+          user: { connect: { id: user.id } },
+          plan: Plan.FREE,
+          status: SubscriptionStatus.ACTIVE,
+          billing_cycle: BillingCycle.MONTHLY,
+        });
+      }
 
       return {
         user,
@@ -262,22 +279,47 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    // generate new access token
-    const { access_token } = await this.createTokens(user.id, user.email);
+    const decoded = await this.jwtService.verifyAsync<{ sub: string }>(
+      refreshToken,
+      {
+        secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      },
+    );
 
-    return { access_token };
+    if (decoded.sub !== id) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    // generate new access token
+    const { access_token, refresh_token } = await this.createTokens(
+      user.id,
+      user.email,
+    );
+
+    return { access_token, refresh_token };
   }
 
   // validate user
+  // async validateJwtUser(id: string) {
+  //   const user = await this.dbService.auth.findUnique({
+  //     where: { id },
+  //   });
+  //   if (!user) {
+  //     throw new UnauthorizedException('User not found');
+  //   }
+
+  //   return { id: user.id, role: user.role };
+  // }
   async validateJwtUser(id: string) {
     const user = await this.dbService.auth.findUnique({
       where: { id },
     });
+
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException();
     }
 
-    return { id: user.id, role: user.role };
+    return user;
   }
 
   // change password

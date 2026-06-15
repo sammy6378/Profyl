@@ -459,10 +459,6 @@ export type ExperienceUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.ExperienceScalarWhereInput | Prisma.ExperienceScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type ExperienceCreateNestedOneWithoutResumeExperienceInput = {
   create?: Prisma.XOR<Prisma.ExperienceCreateWithoutResumeExperienceInput, Prisma.ExperienceUncheckedCreateWithoutResumeExperienceInput>
   connectOrCreate?: Prisma.ExperienceCreateOrConnectWithoutResumeExperienceInput

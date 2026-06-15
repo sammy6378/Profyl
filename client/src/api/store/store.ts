@@ -10,6 +10,8 @@ import type {
 } from "@/api/services/auth.s";
 
 type AuthStore = {
+  hydrated: boolean;
+  setHydrated: (v: boolean) => void;
   activationToken: string | null;
   clearActivationToken: () => void;
   clearResetToken: () => void;
@@ -29,6 +31,8 @@ type AuthStore = {
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
+      hydrated: false,
+      setHydrated: (v) => set({ hydrated: v }),
       activationToken: null,
       isAuthenticated: false,
       returnTo: null,
@@ -70,6 +74,9 @@ export const useAuthStore = create<AuthStore>()(
         user: state.user,
       }),
       storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHydrated(true);
+      },
     },
   ),
 );

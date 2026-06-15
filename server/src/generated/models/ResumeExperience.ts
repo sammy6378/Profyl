@@ -453,14 +453,6 @@ export type ResumeExperienceUncheckedUpdateManyWithoutResumeNestedInput = {
   deleteMany?: Prisma.ResumeExperienceScalarWhereInput | Prisma.ResumeExperienceScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ResumeExperienceCreateWithoutExperienceInput = {
   id?: string
   order: number

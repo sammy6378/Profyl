@@ -4,9 +4,9 @@ import { useAuthStore } from "@/api/store/store";
 
 export function useCurrentProfile() {
   const user = useAuthStore((s) => s.user);
-
+   const at = useAuthStore((s) => s.tokens?.access_token);
   const profileQuery = useProfileByAuthIdQuery(user?.userId, {
-    enabled: Boolean(user?.userId),
+    enabled: Boolean(user?.userId && at),
   });
 
   return {

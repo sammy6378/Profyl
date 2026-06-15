@@ -53,6 +53,11 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Member: 'Member',
   Auth: 'Auth',
+  Subscription: 'Subscription',
+  Payment: 'Payment',
+  Coupon: 'Coupon',
+  StudentVerification: 'StudentVerification',
+  CouponUsage: 'CouponUsage',
   Profile: 'Profile',
   Experience: 'Experience',
   Project: 'Project',
@@ -104,11 +109,88 @@ export const AuthScalarFieldEnum = {
   email: 'email',
   password: 'password',
   role: 'role',
+  account_status: 'account_status',
+  is_email_verified: 'is_email_verified',
+  is_phone_verified: 'is_phone_verified',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type AuthScalarFieldEnum = (typeof AuthScalarFieldEnum)[keyof typeof AuthScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  auth_id: 'auth_id',
+  plan: 'plan',
+  status: 'status',
+  billing_cycle: 'billing_cycle',
+  started_at: 'started_at',
+  expires_at: 'expires_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  auth_id: 'auth_id',
+  subscription_id: 'subscription_id',
+  provider: 'provider',
+  provider_reference: 'provider_reference',
+  amount: 'amount',
+  currency: 'currency',
+  plan: 'plan',
+  status: 'status',
+  merchant_reference: 'merchant_reference',
+  phone_number: 'phone_number',
+  checkout_request_id: 'checkout_request_id',
+  receipt_number: 'receipt_number',
+  transaction_date: 'transaction_date',
+  created_at: 'created_at'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const CouponScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  type: 'type',
+  value: 'value',
+  first_time_only: 'first_time_only',
+  allowed_plan: 'allowed_plan',
+  active: 'active',
+  max_redemptions: 'max_redemptions',
+  redemption_count: 'redemption_count',
+  expires_at: 'expires_at',
+  created_at: 'created_at'
+} as const
+
+export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const StudentVerificationScalarFieldEnum = {
+  id: 'id',
+  auth_id: 'auth_id',
+  document_url: 'document_url',
+  approved: 'approved',
+  reviewed_at: 'reviewed_at'
+} as const
+
+export type StudentVerificationScalarFieldEnum = (typeof StudentVerificationScalarFieldEnum)[keyof typeof StudentVerificationScalarFieldEnum]
+
+
+export const CouponUsageScalarFieldEnum = {
+  id: 'id',
+  auth_id: 'auth_id',
+  coupon_id: 'coupon_id',
+  used_at: 'used_at'
+} as const
+
+export type CouponUsageScalarFieldEnum = (typeof CouponUsageScalarFieldEnum)[keyof typeof CouponUsageScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -351,6 +433,14 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -358,12 +448,4 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

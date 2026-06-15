@@ -34,8 +34,8 @@ import {
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/api/store/store";
 import { authService } from "@/api/services/auth.s";
-import { useProfileByAuthIdQuery } from "@/api/services/profile.s";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCurrentProfile } from "@/hooks/useCurrentProfile";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -130,10 +130,8 @@ export const Sidebar = ({
 }) => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
+  const {profile } = useCurrentProfile();
   const signout = useAuthStore((state) => state.signout);
-  const { data: profile } = useProfileByAuthIdQuery(user?.userId, {
-    enabled: Boolean(user?.userId),
-  });
 
   const handleSignOut = async () => {
     if (!user) return;
@@ -246,6 +244,12 @@ export const Sidebar = ({
 
 export const MobileSidebar = () => {
   const [open, setOpen] = useState(false);
+   const { profile,user } = useCurrentProfile();
+    const displayName = profile
+      ? `${profile.first_name} ${profile.last_name}`
+      : (user?.email ?? "Profile");
+
+    const displayEmail = user?.email ?? "Not signed in";
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -272,15 +276,16 @@ export const MobileSidebar = () => {
         </div>
         <div className="border-t border-border p-3 shrink-0">
           <div className="flex items-center gap-2.5 rounded-lg p-2">
-            <Avatar className="h-7 w-7 ring-2 ring-primary/20">
+            <Avatar className="h-7 w-7 shrink-0 ring-2 ring-primary/20">
+              <AvatarImage src={profile?.avatar_url ?? ""} />
               <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-                AK
+                {displayName?.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate font-medium text-xs">Alex Kimani</p>
+              <p className="truncate font-medium text-xs">{displayName}</p>
               <p className="truncate text-[11px] text-muted-foreground">
-                alex@email.com
+                {displayEmail}
               </p>
             </div>
           </div>

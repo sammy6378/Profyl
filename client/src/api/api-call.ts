@@ -27,20 +27,42 @@ export async function apiCall<TResponse, TBody = unknown>(
   endpoint: string,
   options: ApiCallOptions<TBody> = {},
 ) {
-  const { getAccessToken, useAuthStore } = await import("@/api/store/store");
-  const { body, headers, method = "GET", query, token, ...requestOptions } =
+  const { useAuthStore, getAccessToken } = await import("@/api/store/store");
+  const { body, headers, method = "GET", query, token: pass, ...requestOptions } =
     options;
-  const accessToken = token ?? getAccessToken();
-  const response = await fetch(buildUrl(endpoint, query), {
-    ...requestOptions,
-    method,
-    headers: {
-      ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
-  });
+
+    const token = options.token ?? getAccessToken();
+    const availableToken = pass ? pass : token;
+     const url = buildUrl(endpoint, query);
+     console.log("API Call - URL:", url);
+
+    console.log("API Call - Endpoint:", endpoint);
+    console.log("API Call - Token provided:", !!token);
+    console.log("API Call - Token value:", token?.substring(0, 20));
+
+     const requestHeaders = {
+       ...(body instanceof FormData
+         ? {}
+         : { "Content-Type": "application/json" }),
+       ...(availableToken ? { Authorization: `Bearer ${availableToken}` } : {}),
+       ...headers,
+     };
+
+     console.log("API Call - Headers:", Object.keys(requestHeaders));
+
+ const response = await fetch(url, {
+   ...requestOptions,
+   method,
+   headers: requestHeaders,
+   body:
+     body === undefined
+       ? undefined
+       : body instanceof FormData
+         ? body
+         : JSON.stringify(body),
+ });
+
+ console.log("API Call - Response status:", response.status);
 
   const payload = await parseResponse<TResponse>(response);
 

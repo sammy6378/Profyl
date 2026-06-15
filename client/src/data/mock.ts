@@ -128,11 +128,10 @@ const pricing = [
     featured: false,
     action: "Get started free",
     features: [
-      "1 resume version",
+      "2 resume version",
       "5 applications",
       "2 cover letters",
       "Public resume link",
-      "Basic analytics",
     ],
   },
   {
@@ -147,6 +146,20 @@ const pricing = [
       "Unlimited cover letters",
       "Custom slug",
       "Full analytics and visitor map",
+    ],
+  },
+  {
+    tier: "Enterprise",
+    price: "$19",
+    period: "per month",
+    featured: true,
+    action: "Upgrade to Pro+",
+    features: [
+      "All Pro features included",
+      "AI cover letters",
+      "AI resume tailoring",
+      "AI job matching",
+      "Priority support",
     ],
   },
 ];

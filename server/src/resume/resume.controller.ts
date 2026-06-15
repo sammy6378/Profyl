@@ -8,18 +8,24 @@ import {
   Delete,
   UsePipes,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ResumeService } from './resume.service';
 import { Prisma } from '../generated/client';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { resumeSchema } from '../../utils/validation';
 import { Public } from '../auth/decorators/public.decorator';
+import { AuthGuard } from '@nestjs/passport';
+import { SubscriptionGuard } from '../subscription/guards/subscription.guard';
+import { RequireSubscriptionAction } from '../subscription/decorators/subscription.decorator';
 
 @Controller('resume')
 export class ResumeController {
   constructor(private readonly resumeService: ResumeService) {}
 
   @Post()
+  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @RequireSubscriptionAction('create_resume')
   @UsePipes(new ZodValidationPipe(resumeSchema))
   create(@Body() createResumeDto: Prisma.ResumeCreateInput) {
     return this.resumeService.create(createResumeDto);

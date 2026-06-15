@@ -8,18 +8,24 @@ import {
   Delete,
   UsePipes,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CoverletterService } from './coverletter.service';
 import { Prisma } from '../generated/client';
 import { coverLetterSchema } from '../../utils/validation';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { Public } from '../auth/decorators/public.decorator';
+import { AuthGuard } from '@nestjs/passport';
+import { SubscriptionGuard } from '../subscription/guards/subscription.guard';
+import { RequireSubscriptionAction } from '../subscription/decorators/subscription.decorator';
 
 @Controller('coverletter')
 export class CoverletterController {
   constructor(private readonly coverletterService: CoverletterService) {}
 
   @Post()
+  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @RequireSubscriptionAction('create_cover_letter')
   @UsePipes(new ZodValidationPipe(coverLetterSchema))
   create(@Body() createCoverletterDto: Prisma.CoverLetterCreateInput) {
     return this.coverletterService.create(createCoverletterDto);

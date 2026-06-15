@@ -467,7 +467,6 @@ function Landing() {
             </div>
           </div>
         </section>
-
         <section id="pricing" className="px-5 py-20 lg:px-10 lg:py-28">
           <div className="mx-auto max-w-6xl">
             <SectionHeader
@@ -475,24 +474,34 @@ function Landing() {
               title="Simple, honest pricing."
               description="Start free. Upgrade when you are ready to go further."
             />
-            <div className="mt-12 grid max-w-3xl gap-5 md:grid-cols-2">
+            <div className="mt-12 grid max-w-6xl gap-5 md:grid-cols-3">
               {pricing.map((plan) => (
                 <Card
                   key={plan.tier}
                   className={cn(
                     "rounded-2xl",
-                    plan.featured &&
-                      "border-profyl-ink bg-profyl-ink text-white",
+                    plan.tier === "Pro" &&
+                      "border-profyl-ink bg-profyl-ink text-white scale-105 shadow-xl",
+                    plan.tier === "Enterprise" &&
+                      "border-2 border-profyl-teal bg-linear-to-br from-gray-50 to-white shadow-lg",
+                    plan.tier === "Free" && "border-gray-200",
                   )}
                 >
                   <CardContent className="p-7">
                     <div
                       className={cn(
                         "mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground",
-                        plan.featured && "text-white/45",
+                        plan.tier === "Pro" && "text-white/45",
+                        plan.tier === "Enterprise" &&
+                          "text-profyl-teal font-bold",
                       )}
                     >
                       {plan.tier}
+                      {plan.tier === "Enterprise" && (
+                        <span className="ml-2 rounded-full bg-profyl-teal/10 px-2 py-0.5 text-xs text-profyl-teal">
+                          Best for teams
+                        </span>
+                      )}
                     </div>
                     <div className="text-5xl font-black tracking-tight">
                       {plan.price}
@@ -500,7 +509,8 @@ function Landing() {
                     <div
                       className={cn(
                         "mt-1 text-sm text-muted-foreground",
-                        plan.featured && "text-white/45",
+                        plan.tier === "Pro" && "text-white/45",
+                        plan.tier === "Enterprise" && "text-gray-600",
                       )}
                     >
                       {plan.period}
@@ -511,9 +521,19 @@ function Landing() {
                           key={feature}
                           className="flex items-center gap-2 text-sm"
                         >
-                          <Check className="size-4 text-profyl-teal" />
+                          <Check
+                            className={cn(
+                              "size-4",
+                              plan.tier === "Enterprise"
+                                ? "text-profyl-teal"
+                                : "text-profyl-teal",
+                            )}
+                          />
                           <span
-                            className={cn(plan.featured && "text-white/80")}
+                            className={cn(
+                              plan.tier === "Pro" && "text-white/80",
+                              plan.tier === "Enterprise" && "text-gray-700",
+                            )}
                           >
                             {feature}
                           </span>
@@ -521,8 +541,12 @@ function Landing() {
                       ))}
                     </ul>
                     <Button
-                      variant={plan.featured ? "brand" : "outline"}
-                      className="w-full"
+                      variant={plan.tier === "Pro" ? "brand" : "outline"}
+                      className={cn(
+                        "w-full",
+                        plan.tier === "Enterprise" &&
+                          "bg-profyl-teal text-white hover:bg-profyl-teal/90 border-profyl-teal",
+                      )}
                     >
                       {plan.action}
                     </Button>
@@ -535,7 +559,7 @@ function Landing() {
 
         <section className="relative bg-profyl-ink px-5 py-20 text-center lg:px-10 lg:py-28">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_50%,rgb(108_99_255/0.22),transparent_70%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(255_255_255/0.12)_1px,transparent_1px)] bg-[length:32px_32px] opacity-40 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,black,transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(255_255_255/0.12)_1px,transparent_1px)] bg-size-[32px_32px] opacity-40 mask-[radial-gradient(ellipse_70%_70%_at_50%_50%,black,transparent)]" />
           <div className="relative mx-auto max-w-2xl">
             <h2 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-6xl">
               Ready to take control of your career?

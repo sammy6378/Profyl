@@ -6,6 +6,7 @@ import {
   deleteRequest,
 } from "@/api/api-call";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "../store/store";
 
 export type Profile = {
   id: string;
@@ -37,6 +38,7 @@ export type CreateProfilePayload = {
 export type UpdateProfilePayload = Partial<CreateProfilePayload>;
 
 export const profileService = {
+  
   getProfiles() {
     return getRequest<Profile[]>("profiles");
   },
@@ -60,8 +62,8 @@ export const profileService = {
     return deleteRequest<void>(`profiles/${encodeURIComponent(id)}`);
   },
 
-  getProfileByAuthId(authId: string) {
-    return getRequest<Profile>(`profiles/auth/${encodeURIComponent(authId)}`);
+  getProfileByAuthId(authId: string, token?: string) {
+    return getRequest<Profile>(`profiles/auth/${encodeURIComponent(authId)}`, {token});
   },
 };
 
@@ -131,6 +133,8 @@ export function useProfileByAuthIdQuery(
   authId?: string,
   options?: { enabled?: boolean },
 ) {
+
+  const token = useAuthStore((s) => s.tokens?.access_token);
   return useQuery<Profile | null>({
     queryKey: ["profile", "auth", authId],
 
@@ -138,7 +142,7 @@ export function useProfileByAuthIdQuery(
       if (!authId) return null;
 
       try {
-        const profile = await profileService.getProfileByAuthId(authId);
+        const profile = await profileService.getProfileByAuthId(authId, token);
 
         // 🔥 IMPORTANT: normalize undefined → null
         return profile ?? null;

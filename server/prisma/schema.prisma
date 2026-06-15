@@ -51,16 +51,173 @@ enum SkillLevel {
   EXPERT
 }
 
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentProvider {
+  MPESA
+  STRIPE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED
+}
+
 model Auth {
-  id         String   @id @default(uuid())
-  email      String   @unique
-  password   String
-  role       Role     @default(USER)
+  id                String        @id @default(uuid())
+  email             String        @unique
+  password          String
+  role              Role          @default(USER)
+  account_status    AccountStatus @default(ACTIVE)
+  is_email_verified Boolean       @default(false)
+  is_phone_verified Boolean       @default(false)
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt()
+
+  // reference
+  Profile             Profile?
+  Subscription        Subscription?
+  Payment             Payment?
+  CouponUsage         CouponUsage?
+  StudentVerification StudentVerification?
+}
+
+model Subscription {
+  id String @id @default(uuid())
+
+  auth_id String @unique
+
+  plan          Plan               @default(FREE)
+  status        SubscriptionStatus @default(ACTIVE)
+  billing_cycle BillingCycle       @default(MONTHLY)
+
+  started_at DateTime  @default(now())
+  expires_at DateTime?
+
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt()
 
-  // reference
-  Profile Profile?
+  user    Auth      @relation(fields: [auth_id], references: [id])
+  Payment Payment[]
+}
+
+// payment
+model Payment {
+  id String @id @default(uuid())
+
+  auth_id String @unique
+
+  subscription_id String?
+
+  provider PaymentProvider
+
+  provider_reference String?
+
+  amount Decimal
+
+  currency String
+  plan     Plan
+
+  status PaymentStatus
+
+  merchant_reference String?
+
+  phone_number String?
+
+  checkout_request_id String?
+
+  receipt_number String?
+
+  transaction_date DateTime?
+
+  created_at DateTime @default(now())
+
+  user Auth @relation(fields: [auth_id], references: [id])
+
+  subscription Subscription? @relation(fields: [subscription_id], references: [id])
+}
+
+// coupon
+model Coupon {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  type CouponType
+
+  value           Float
+  first_time_only Boolean @default(false)
+
+  allowed_plan Plan?
+
+  active Boolean @default(true)
+
+  max_redemptions Int?
+
+  redemption_count Int @default(0)
+
+  expires_at DateTime?
+
+  created_at DateTime @default(now())
+
+  CouponUsage CouponUsage?
+}
+
+// student verification
+model StudentVerification {
+  id String @id @default(uuid())
+
+  auth_id String @unique
+
+  document_url String
+
+  approved Boolean @default(false)
+
+  reviewed_at DateTime?
+
+  user Auth @relation(fields: [auth_id], references: [id])
+}
+
+// coupon usage
+model CouponUsage {
+  id String @id @default(uuid())
+
+  auth_id String @unique
+
+  coupon_id String @unique
+
+  used_at DateTime @default(now())
+
+  user Auth @relation(fields: [auth_id], references: [id])
+
+  coupon Coupon @relation(fields: [coupon_id], references: [id])
 }
 
 // profile
@@ -317,7 +474,7 @@ model Application {
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt()
 
-  Profile     Profile     @relation(fields: [profile_id], references: [id])
+  Profile     Profile      @relation(fields: [profile_id], references: [id])
   Resume      Resume?      @relation(fields: [resume_id], references: [id])
   CoverLetter CoverLetter? @relation(fields: [cover_letter_id], references: [id])
 

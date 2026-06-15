@@ -28,6 +28,31 @@ export type Member = Prisma.MemberModel
  */
 export type Auth = Prisma.AuthModel
 /**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Coupon
+ * 
+ */
+export type Coupon = Prisma.CouponModel
+/**
+ * Model StudentVerification
+ * 
+ */
+export type StudentVerification = Prisma.StudentVerificationModel
+/**
+ * Model CouponUsage
+ * 
+ */
+export type CouponUsage = Prisma.CouponUsageModel
+/**
  * Model Profile
  * 
  */

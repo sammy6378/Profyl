@@ -20,6 +20,9 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { MailModule } from './mail/mail.module';
 import { ProfileSkillsModule } from './profile-skills/profile-skills.module';
+import { AtGuard } from './auth/guards/at.guard';
+import { SubscriptionModule } from './subscription/subscription.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -54,10 +57,16 @@ import { ProfileSkillsModule } from './profile-skills/profile-skills.module';
     AnalyticsModule,
     MailModule,
     ProfileSkillsModule,
+    SubscriptionModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_GUARD,
+      useClass: AtGuard,
+    },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

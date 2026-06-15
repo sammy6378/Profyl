@@ -10,6 +10,11 @@
  */
 export type * from './models/Member.js'
 export type * from './models/Auth.js'
+export type * from './models/Subscription.js'
+export type * from './models/Payment.js'
+export type * from './models/Coupon.js'
+export type * from './models/StudentVerification.js'
+export type * from './models/CouponUsage.js'
 export type * from './models/Profile.js'
 export type * from './models/Experience.js'
 export type * from './models/Project.js'
