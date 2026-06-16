@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { formatDistanceToNow, parseISO, isAfter, subDays } from "date-fns";
-import { toast } from "sonner";
 
 import {
   useCoverLettersQuery,
@@ -52,6 +51,7 @@ import {
   Copy,
 } from "lucide-react";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
+import { useToast } from "@/hooks/use-toast";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -184,6 +184,7 @@ function CoverLetterCard({
   onDelete: (id: string, title: string) => void;
 }) {
   const navigate = useNavigate();
+  const {toast} = useToast();
 
   const created = useMemo(() => {
     try {
@@ -198,7 +199,10 @@ function CoverLetterCard({
    const handleCopyLink = () => {
       const clUrl = `${window.location.origin}/c/${letter.slug}`;
       navigator.clipboard.writeText(clUrl);
-      toast.success("Link copied");
+      toast({
+              description: "Link Copied",
+              variant: "success",
+            });
     };
 
   return (
@@ -372,6 +376,7 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function CoverLetters() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const {profileId } = useCurrentProfile();
   const {
     data: letters = [],
@@ -460,9 +465,15 @@ function CoverLetters() {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success(`"${deleteTarget.title}" deleted`);
+       toast({
+         description: `"${deleteTarget.title}" deleted`,
+         variant: "success",
+       });
     } catch {
-      toast.error("Could not delete cover letter. Try again.");
+       toast({
+         description: "Could not delete cover letter. Try again.",
+         variant: "destructive",
+       });
     } finally {
       setDeleteTarget(null);
     }

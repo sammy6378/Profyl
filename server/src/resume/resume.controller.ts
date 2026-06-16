@@ -24,7 +24,7 @@ export class ResumeController {
   constructor(private readonly resumeService: ResumeService) {}
 
   @Post()
-  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @UseGuards(AuthGuard('jwt-at'), SubscriptionGuard)
   @RequireSubscriptionAction('create_resume')
   @UsePipes(new ZodValidationPipe(resumeSchema))
   create(@Body() createResumeDto: Prisma.ResumeCreateInput) {

@@ -57,7 +57,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "sonner";
 
 import {
   useApplicationsQuery,
@@ -70,6 +69,7 @@ import {
 import { useCoverLetterQuery, useCoverLettersQuery } from "@/api/services/cl.s";
 import { useResumesQuery } from "@/api/services/resume.s";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
+import { useToast } from "@/hooks/use-toast";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Status config
@@ -322,6 +322,7 @@ function AppFormDialog({
   editingApp: Application | null;
 }) {
   const { profileId } = useCurrentProfile();
+  const { toast } = useToast();
 
   const { data: resumes = [] } = useResumesQuery(
     { enabled: !!profileId },
@@ -409,16 +410,25 @@ function AppFormDialog({
 
       if (editingApp) {
         await updateMut.mutateAsync({ id: editingApp.id, payload });
-        toast.success("Application updated");
+        toast({
+          description: "Application updated",
+          variant: "success",
+        });
       } else {
         await createMut.mutateAsync({ ...payload, status: "APPLIED" });
-        toast.success("Application added");
+        toast({
+          description: "Application added",
+          variant: "success",
+        });
       }
       onOpenChange(false);
     } catch {
-      toast.error(
-        editingApp ? "Failed to update" : "Failed to create application",
-      );
+      toast({
+        description: editingApp
+          ? "Failed to update"
+          : "Failed to create application",
+        variant: "destructive",
+      });
     }
   };
 
@@ -700,6 +710,7 @@ function ColumnEmpty({ label }: { label: string }) {
 // ─────────────────────────────────────────────────────────────────────────────
 export function ApplicationsKanban() {
   const { profileId } = useCurrentProfile();
+  const { toast } = useToast();
   const { data: applications = [], isLoading } = useApplicationsQuery(
     { enabled: !!profileId },
     { profileId },
@@ -726,18 +737,24 @@ export function ApplicationsKanban() {
         id: draggableId,
         payload: { status: destination.droppableId as ApplicationStatus },
       });
-      toast.success("Status updated");
+      toast({
+        description: "Status updated",
+        variant: "success",
+      });
     } catch {
-      toast.error("Failed to move application");
+      toast({
+        description: "Failed to move application",
+        variant: "destructive",
+      });
     }
   };
 
   const handleStatusChange = async (id: string, status: ApplicationStatus) => {
     try {
       await updateMut.mutateAsync({ id, payload: { status } });
-      toast.success("Status updated");
+      toast({ description: "Status updated", variant: "success" });
     } catch {
-      toast.error("Failed to update status");
+      toast({ description: "Failed to update status", variant: "destructive" });
     }
   };
 
@@ -745,9 +762,9 @@ export function ApplicationsKanban() {
     if (!deleteTarget) return;
     try {
       await deleteMut.mutateAsync(deleteTarget);
-      toast.success("Application deleted");
+      toast({ description: "Application deleted", variant: "success" });
     } catch {
-      toast.error("Failed to delete");
+      toast({ description: "Failed to delete", variant: "destructive" });
     } finally {
       setDeleteTarget(null);
     }

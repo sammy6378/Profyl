@@ -18,6 +18,7 @@ import { PublicResumeView } from "./share/publicResume";
 import {Dash} from "./dashboard";
 import { PublicCoverLetterView } from "./share/publicCoverLetter";
 import Analytics from "./dashboard/Analytics";
+import { PaymentPage } from "./dashboard/Payments";
 
 function App() {
   return (
@@ -49,6 +50,8 @@ function App() {
         <Route path="applications" element={<ApplicationsKanban />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="profile" element={<ProfilePage />} />
+
+        <Route path="user/billing" element={<PaymentPage />} />
       </Route>
       <Route path="r/:slug" element={<PublicResumeView />} />
       <Route path="c/:slug" element={<PublicCoverLetterView />} />

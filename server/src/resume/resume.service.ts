@@ -137,81 +137,106 @@ export class ResumeService {
       certifications?: { id: string; order: number }[];
     },
   ) {
-    // Delete existing items and create new ones with order
-    if (payload.experience) {
-      await this.dbService.resumeExperience.deleteMany({
-        where: { resume_id: id },
-      });
-      for (const item of payload.experience) {
-        await this.dbService.resumeExperience.create({
-          data: {
-            resume_id: id,
-            experience_id: item.id,
-            order: item.order,
-          },
+    await this.dbService.$transaction(async (tx) => {
+      const resolveSkillId = async (value: string) => {
+        const directSkill = await tx.skill.findUnique({
+          where: { id: value },
+          select: { id: true },
         });
-      }
-    }
 
-    if (payload.education) {
-      await this.dbService.resumeEducation.deleteMany({
-        where: { resume_id: id },
-      });
-      for (const item of payload.education) {
-        await this.dbService.resumeEducation.create({
-          data: {
-            resume_id: id,
-            education_id: item.id,
-            order: item.order,
-          },
-        });
-      }
-    }
+        if (directSkill) {
+          return directSkill.id;
+        }
 
-    if (payload.projects) {
-      await this.dbService.resumeProject.deleteMany({
-        where: { resume_id: id },
-      });
-      for (const item of payload.projects) {
-        await this.dbService.resumeProject.create({
-          data: {
-            resume_id: id,
-            project_id: item.id,
-            order: item.order,
-          },
+        const profileSkill = await tx.profileSkill.findUnique({
+          where: { id: value },
+          select: { skill_id: true },
         });
-      }
-    }
 
-    if (payload.skills) {
-      await this.dbService.resumeSkill.deleteMany({
-        where: { resume_id: id },
-      });
-      for (const item of payload.skills) {
-        await this.dbService.resumeSkill.create({
-          data: {
-            resume_id: id,
-            skill_id: item.id,
-            order: item.order,
-          },
-        });
-      }
-    }
+        if (profileSkill) {
+          return profileSkill.skill_id;
+        }
 
-    if (payload.certifications) {
-      await this.dbService.resumeCertification.deleteMany({
-        where: { resume_id: id },
-      });
-      for (const item of payload.certifications) {
-        await this.dbService.resumeCertification.create({
-          data: {
-            resume_id: id,
-            certification_id: item.id,
-            order: item.order,
-          },
+        throw new NotFoundException(`Skill with ID ${value} not found`);
+      };
+
+      // Delete existing items and create new ones with order
+      if (payload.experience) {
+        await tx.resumeExperience.deleteMany({
+          where: { resume_id: id },
         });
+        for (const item of payload.experience) {
+          await tx.resumeExperience.create({
+            data: {
+              resume_id: id,
+              experience_id: item.id,
+              order: item.order,
+            },
+          });
+        }
       }
-    }
+
+      if (payload.education) {
+        await tx.resumeEducation.deleteMany({
+          where: { resume_id: id },
+        });
+        for (const item of payload.education) {
+          await tx.resumeEducation.create({
+            data: {
+              resume_id: id,
+              education_id: item.id,
+              order: item.order,
+            },
+          });
+        }
+      }
+
+      if (payload.projects) {
+        await tx.resumeProject.deleteMany({
+          where: { resume_id: id },
+        });
+        for (const item of payload.projects) {
+          await tx.resumeProject.create({
+            data: {
+              resume_id: id,
+              project_id: item.id,
+              order: item.order,
+            },
+          });
+        }
+      }
+
+      if (payload.skills) {
+        await tx.resumeSkill.deleteMany({
+          where: { resume_id: id },
+        });
+        for (const item of payload.skills) {
+          const skillId = await resolveSkillId(item.id);
+          await tx.resumeSkill.create({
+            data: {
+              resume_id: id,
+              skill_id: skillId,
+              order: item.order,
+            },
+          });
+        }
+      }
+
+      if (payload.certifications) {
+        await tx.resumeCertification.deleteMany({
+          where: { resume_id: id },
+        });
+        for (const item of payload.certifications) {
+          await tx.resumeCertification.create({
+            data: {
+              resume_id: id,
+              certification_id: item.id,
+              order: item.order,
+            },
+          });
+        }
+      }
+    });
 
     return this.getResumeWithItems(id);
   }

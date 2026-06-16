@@ -27,6 +27,18 @@ export class BillingService {
     return prices[plan];
   }
 
+  private convertUsdToKes(amountUsd: number): number {
+    const exchangeRate = Number(process.env.MPESA_KES_PER_USD);
+
+    if (!exchangeRate || Number.isNaN(exchangeRate) || exchangeRate <= 0) {
+      throw new BadRequestException(
+        'MPESA_KES_PER_USD is not configured for M-Pesa checkout',
+      );
+    }
+
+    return Math.round(amountUsd * exchangeRate);
+  }
+
   async createPayment(
     auth_id: string,
     plan: Plan,
@@ -44,87 +56,106 @@ export class BillingService {
       );
     }
 
-    const baseAmount = this.getPlanPrice(plan);
+    let amount = this.getPlanPrice(plan);
 
-    // Use CouponService.calculateDiscount so both PERCENTAGE and FIXED types are handled
-    let amount = baseAmount;
     if (couponCode) {
       const { finalAmount } = await this.couponService.calculateDiscount(
-        baseAmount,
+        amount,
         couponCode,
         auth_id,
         plan,
       );
+
       amount = finalAmount;
     }
 
     if (amount <= 0) {
-      throw new BadRequestException(
-        'Coupon cannot reduce the payment amount to zero',
-      );
+      throw new BadRequestException('Coupon cannot reduce amount to zero');
     }
-
-    // M-Pesa transacts in KES; Stripe in USD
-    const currency = provider === PaymentProvider.MPESA ? 'KES' : 'USD';
-
-    const payment = await this.dbService.payment.create({
-      data: {
-        auth_id,
-        plan,
-        amount,
-        currency,
-        provider,
-        status: PaymentStatus.PENDING,
-        ...(phoneNumber && { phone_number: phoneNumber }),
-      },
-    });
 
     switch (provider) {
       case PaymentProvider.STRIPE: {
-        const { paymentIntentId, clientSecret } =
-          await this.stripeService.createPaymentIntent(
-            amount,
-            'USD',
-            payment.id,
-          );
-
-        await this.dbService.payment.update({
-          where: { id: payment.id },
-          data: { provider_reference: paymentIntentId },
-        });
-
-        if (couponCode) {
-          await this.couponService.useCoupon(couponCode, auth_id);
-        }
-
-        return {
-          payment_id: payment.id,
-          provider_reference: paymentIntentId,
-          client_secret: clientSecret,
-        };
-      }
-
-      case PaymentProvider.MPESA: {
-        const { checkoutRequestId, merchantRequestId, responseCode } =
-          await this.mpesaService.stkPush(amount, phoneNumber!, payment.id);
-
-        await this.dbService.payment.update({
-          where: { id: payment.id },
+        const payment = await this.dbService.payment.create({
           data: {
-            checkout_request_id: checkoutRequestId,
-            merchant_reference: merchantRequestId,
+            auth_id,
+            plan,
+            amount,
+            currency: 'USD',
+            provider,
+            status: PaymentStatus.PENDING,
           },
         });
 
-        if (couponCode) {
-          await this.couponService.useCoupon(couponCode, auth_id);
-        }
+        try {
+          const { paymentIntentId, clientSecret } =
+            await this.stripeService.createPaymentIntent(
+              amount,
+              'USD',
+              payment.id,
+            );
 
-        return {
-          payment_id: payment.id,
-          checkout_request_id: checkoutRequestId,
-          response_code: responseCode,
-        };
+          await this.dbService.payment.update({
+            where: { id: payment.id },
+            data: {
+              provider_reference: paymentIntentId,
+            },
+          });
+
+          return {
+            payment_id: payment.id,
+            provider_reference: paymentIntentId,
+            client_secret: clientSecret,
+          };
+        } catch (error) {
+          await this.dbService.payment.delete({
+            where: { id: payment.id },
+          });
+          throw error;
+        }
+      }
+
+      case PaymentProvider.MPESA: {
+        const kesAmount = this.convertUsdToKes(amount);
+
+        const payment = await this.dbService.payment.create({
+          data: {
+            auth_id,
+            plan,
+            amount: kesAmount,
+            currency: 'KES',
+            provider,
+            status: PaymentStatus.PENDING,
+            phone_number: phoneNumber,
+          },
+        });
+
+        try {
+          const { checkoutRequestId, merchantRequestId, responseCode } =
+            await this.mpesaService.stkPush(
+              kesAmount,
+              phoneNumber!,
+              payment.id,
+            );
+
+          await this.dbService.payment.update({
+            where: { id: payment.id },
+            data: {
+              checkout_request_id: checkoutRequestId,
+              merchant_reference: merchantRequestId,
+            },
+          });
+
+          return {
+            payment_id: payment.id,
+            checkout_request_id: checkoutRequestId,
+            response_code: responseCode,
+          };
+        } catch (error) {
+          await this.dbService.payment.delete({
+            where: { id: payment.id },
+          });
+          throw error;
+        }
       }
 
       default:

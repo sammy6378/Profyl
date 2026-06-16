@@ -8,6 +8,7 @@ import { SubscriptionService } from '../subscription/subscription.service';
 import { WebhookController } from './webhook.controller';
 import { DbModule } from '../db/db.module';
 import { ProfilesModule } from '../profiles/profiles.module';
+import { ProfilesService } from '../profiles/profiles.service';
 
 @Module({
   imports: [DbModule, ProfilesModule],
@@ -18,6 +19,7 @@ import { ProfilesModule } from '../profiles/profiles.module';
     MpesaService,
     StripeService,
     SubscriptionService,
+    ProfilesService,
   ],
   exports: [BillingService, SubscriptionService],
 })

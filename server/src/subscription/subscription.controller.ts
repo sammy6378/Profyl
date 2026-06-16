@@ -7,7 +7,7 @@ export class SubscriptionController {
   constructor(private readonly subscriptionService: SubscriptionService) {}
 
   @Get('dashboard')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt-at'))
   getDashboard(@Req() req: { user: { id: string } }) {
     return this.subscriptionService.getDashboard(req.user.id);
   }

@@ -13,7 +13,9 @@ import {
   Settings,
   Menu,
   X,
-  BrickWall
+  BrickWall,
+  Crown,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -36,6 +38,7 @@ import { useAuthStore } from "@/api/store/store";
 import { authService } from "@/api/services/auth.s";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
+import { useSubscriptionDashboardQuery, type SubscriptionDashboard } from "@/api/services/subscription.s";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -121,6 +124,94 @@ function NavItems({
   );
 }
 
+// New component for subscription plan display
+function SubscriptionPlanDisplay({
+  collapsed,
+  subscription
+}: {
+  collapsed: boolean;
+  subscription: SubscriptionDashboard | undefined;
+}) {
+  const navigate = useNavigate();
+
+  const handleUpgrade = () => {
+    navigate("/dashboard/user/billing");
+  };
+
+  const plan = subscription?.plan || "FREE";
+  const isFree = plan === "FREE";
+  const planColor = isFree ? "text-muted-foreground" : "text-amber-500";
+  const planIcon = isFree ? null : (
+    <Crown size={14} className="text-amber-500" />
+  );
+
+  return (
+    <div
+      className={cn(
+        "border-t border-border pt-3 mt-1 px-3",
+        collapsed ? "flex justify-center" : "",
+      )}
+    >
+      {collapsed ? (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={handleUpgrade}
+                className="flex items-center justify-center w-full p-2 rounded-lg hover:bg-muted transition-colors"
+              >
+                {isFree ? (
+                  <Sparkles size={16} className="text-primary" />
+                ) : (
+                  <Crown size={16} className="text-amber-500" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              {isFree ? "Upgrade Plan" : `${plan} Plan`}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              {planIcon}
+              <span className={cn("text-xs font-medium", planColor)}>
+                {plan} Plan
+              </span>
+            </div>
+            {isFree && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleUpgrade}
+                className="h-6 px-2 text-[10px] font-medium text-primary hover:text-primary hover:bg-primary/10"
+              >
+                <Sparkles size={12} className="mr-1" />
+                Upgrade
+              </Button>
+            )}
+          </div>
+
+          {/* Optional: Show usage or expiry info */}
+          {!isFree && subscription?.expires_at && (
+            <p className="text-[10px] text-muted-foreground">
+              Expires: {new Date(subscription.expires_at).toLocaleDateString()}
+            </p>
+          )}
+
+          {isFree && (
+            <p className="text-[10px] text-muted-foreground">
+              Upgrade to unlock all features
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const Sidebar = ({
   collapsed,
   onToggle,
@@ -130,7 +221,8 @@ export const Sidebar = ({
 }) => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const {profile } = useCurrentProfile();
+  const { profile } = useCurrentProfile();
+  const { data: subscription } = useSubscriptionDashboardQuery();
   const signout = useAuthStore((state) => state.signout);
 
   const handleSignOut = async () => {
@@ -196,6 +288,12 @@ export const Sidebar = ({
         <NavItems collapsed={collapsed} />
       </div>
 
+      {/* Subscription Plan - New section */}
+      <SubscriptionPlanDisplay
+        collapsed={collapsed}
+        subscription={subscription}
+      />
+
       {/* Bottom user area */}
       <div className="border-t border-border p-3 shrink-0">
         <DropdownMenu>
@@ -244,12 +342,22 @@ export const Sidebar = ({
 
 export const MobileSidebar = () => {
   const [open, setOpen] = useState(false);
-   const { profile,user } = useCurrentProfile();
-    const displayName = profile
-      ? `${profile.first_name} ${profile.last_name}`
-      : (user?.email ?? "Profile");
+  const { profile, user } = useCurrentProfile();
+  const { data: subscription, isLoading } = useSubscriptionDashboardQuery();
 
-    const displayEmail = user?.email ?? "Not signed in";
+  const displayName = profile
+    ? `${profile.first_name} ${profile.last_name}`
+    : (user?.email ?? "Profile");
+
+  const displayEmail = user?.email ?? "Not signed in";
+
+  const navigate = useNavigate();
+
+  const handleUpgrade = () => {
+    navigate("/dashboard/pricing");
+    setOpen(false);
+  };
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -274,7 +382,42 @@ export const MobileSidebar = () => {
         <div className="flex-1 overflow-y-auto py-4">
           <NavItems onClose={() => setOpen(false)} />
         </div>
+
+        {/* Mobile subscription plan */}
         <div className="border-t border-border p-3 shrink-0">
+          {!isLoading && subscription && (
+            <div className="mb-3 p-2 rounded-lg bg-muted/50">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  {subscription.plan !== "FREE" ? (
+                    <Crown size={14} className="text-amber-500" />
+                  ) : (
+                    <Sparkles size={14} className="text-primary" />
+                  )}
+                  <span className="text-xs font-medium">
+                    {subscription.plan} Plan
+                  </span>
+                </div>
+                {subscription.plan === "FREE" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleUpgrade}
+                    className="h-6 px-2 text-[10px] font-medium text-primary hover:text-primary hover:bg-primary/10"
+                  >
+                    <Sparkles size={12} className="mr-1" />
+                    Upgrade
+                  </Button>
+                )}
+              </div>
+              {subscription.plan === "FREE" && (
+                <p className="text-[10px] text-muted-foreground mt-0.5">
+                  Upgrade to unlock all features
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center gap-2.5 rounded-lg p-2">
             <Avatar className="h-7 w-7 shrink-0 ring-2 ring-primary/20">
               <AvatarImage src={profile?.avatar_url ?? ""} />

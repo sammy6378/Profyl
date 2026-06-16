@@ -24,7 +24,7 @@ export class CoverletterController {
   constructor(private readonly coverletterService: CoverletterService) {}
 
   @Post()
-  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @UseGuards(AuthGuard('jwt-at'), SubscriptionGuard)
   @RequireSubscriptionAction('create_cover_letter')
   @UsePipes(new ZodValidationPipe(coverLetterSchema))
   create(@Body() createCoverletterDto: Prisma.CoverLetterCreateInput) {

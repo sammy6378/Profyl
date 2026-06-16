@@ -73,6 +73,7 @@ function EditorPanel({
   const name = useWatch({ control, name: "name" });
   const slug = useWatch({ control, name: "slug" });
   const visibility = useWatch({ control, name: "visibility" });
+  const origin = `${window.location.origin}/r/`;
 
   // Auto-derive slug from name (only while it hasn't been manually touched)
   const slugTouched = useRef(false);
@@ -111,7 +112,7 @@ function EditorPanel({
         <div className="flex items-center gap-1.5">
           <div className="flex flex-1 items-center h-9 rounded-md border border-border bg-muted/40 px-3 text-sm overflow-hidden min-w-0">
             <span className="text-muted-foreground/50 shrink-0 text-xs">
-              profyl.io/r/
+              {origin}
             </span>
             <span className="font-mono text-foreground truncate text-xs ml-0.5">
               {slug || "your-slug"}
@@ -123,7 +124,7 @@ function EditorPanel({
             className="h-9 w-9 shrink-0"
             type="button"
             onClick={() => {
-              navigator.clipboard.writeText(`https://profyl.io/r/${slug}`);
+              navigator.clipboard.writeText(`${origin}/${slug}`);
               toast.success("Link copied");
             }}
           >

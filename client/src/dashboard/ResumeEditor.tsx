@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 // ── Services ─────────────────────────────────────────────────────────────────
@@ -53,6 +52,10 @@ import {
 } from "lucide-react";
 import EditorPanel from "@/components/Editor/EditorPanel";
 import { A4Resume } from "@/components/Editor/A4Resume";
+import { useToast } from "@/hooks/use-toast";
+import { useErrorHandler } from "@/hooks/useErrorHnadler";
+import { useSubscriptionDashboardQuery } from "@/api/services/subscription.s";
+import { UpgradeModal } from "@/components/upgradeModal";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -118,8 +121,10 @@ function useAutosave(
         lastSaved.current = JSON.stringify(vals);
         setStatus("saved");
         setTimeout(() => setStatus("idle"), 2500);
+        return true;
       } catch {
         setStatus("error");
+        return false;
       }
     },
     [resumeId, update],
@@ -180,6 +185,7 @@ export default function ResumeEditorPage() {
   const { resumeId } = useParams<{ resumeId?: string }>();
   const isNew = !resumeId || resumeId === "new";
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useProfileByAuthIdQuery(user?.userId, {
@@ -222,6 +228,8 @@ export default function ResumeEditorPage() {
     { enabled: !isNew && !!resumeId },
   );
 
+  const { data: subscription } = useSubscriptionDashboardQuery();
+
   const createMutation = useCreateResumeMutation();
 
   // UI state
@@ -235,6 +243,8 @@ export default function ResumeEditorPage() {
     certifications: certifications,
     skills: Object.values(groupedByCategory).flat(),
   });
+  const { handleError, showUpgradeModal, setShowUpgradeModal } =
+    useErrorHandler();
 
   const groupSelectedSkills = () => {
     return selectedItems.skills.reduce(
@@ -248,30 +258,48 @@ export default function ResumeEditorPage() {
     );
   };
 
-   const handleSave = async () => {
-     await resumeService.updateResumeItems(resumeId!, {
-       skills: selectedItems.skills.map((item, idx) => ({
-         id: item.id,
-         order: idx + 1,
-       })),
-       education: selectedItems.education.map((item, idx) => ({
-         id: item.id,
-         order: idx + 1,
-       })),
-       experience: selectedItems.experience.map((item, idx) => ({
-         id: item.id,
-         order: idx + 1,
-       })),
-       projects: selectedItems.projects.map((item, idx) => ({
-         id: item.id,
-         order: idx + 1,
-       })),
-       certifications: selectedItems.certifications.map((item, idx) => ({
-         id: item.id,
-         order: idx + 1,
-       })),
-     });
-   };
+  const handleSave = async (options?: { silent?: boolean }) => {
+    if (!resumeId) return;
+
+    try {
+      await resumeService.updateResumeItems(resumeId, {
+        skills: selectedItems.skills.map((item, idx) => ({
+          id: item.skill_id ?? item.id,
+          order: idx + 1,
+        })),
+        education: selectedItems.education.map((item, idx) => ({
+          id: item.id,
+          order: idx + 1,
+        })),
+        experience: selectedItems.experience.map((item, idx) => ({
+          id: item.id,
+          order: idx + 1,
+        })),
+        projects: selectedItems.projects.map((item, idx) => ({
+          id: item.id,
+          order: idx + 1,
+        })),
+        certifications: selectedItems.certifications.map((item, idx) => ({
+          id: item.id,
+          order: idx + 1,
+        })),
+      });
+
+      if (!options?.silent) {
+        toast({
+          title: "Updated",
+          description: "Resume updated",
+          variant: "success",
+        });
+      }
+    } catch {
+      toast({
+        title: "Failed",
+        description: "Could not update resume. Try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Form
   const {
@@ -295,26 +323,32 @@ export default function ResumeEditorPage() {
   useEffect(() => {
     if (isNew && profile) {
       const name = autoName(profile.first_name, profile.last_name);
-      reset({
-        name,
-        slug: slugify(name),
-        headline: profile.title ?? "",
-        summary_override: "",
-        visibility: "PRIVATE",
-      });
+      reset(
+        {
+          name,
+          slug: slugify(name),
+          headline: profile.title ?? "",
+          summary_override: "",
+          visibility: "PRIVATE",
+        },
+        { keepDirtyValues: true },
+      );
     }
   }, [profile, isNew]); // eslint-disable-line
 
   // When existing resume loads, populate form
   useEffect(() => {
     if (existing) {
-      reset({
-        name: existing.name,
-        slug: existing.slug,
-        headline: existing.headline ?? "",
-        summary_override: existing.summary_override ?? "",
-        visibility: existing.visibility,
-      });
+      reset(
+        {
+          name: existing.name,
+          slug: existing.slug,
+          headline: existing.headline ?? "",
+          summary_override: existing.summary_override ?? "",
+          visibility: existing.visibility,
+        },
+        { keepDirtyValues: true },
+      );
     }
   }, [existing]); // eslint-disable-line
 
@@ -322,7 +356,7 @@ export default function ResumeEditorPage() {
   useEffect(() => {
     if (!isNew && resumeId) {
       const timer = setTimeout(() => {
-        handleSave();
+        handleSave({ silent: true });
       }, 2000);
       return () => clearTimeout(timer);
     }
@@ -340,22 +374,32 @@ export default function ResumeEditorPage() {
   // Create handler
   const handleCreate = async (values: ResumeForm) => {
     if (!profileId) {
-      toast.error("Profile not found.");
+      toast({
+        title: "Not found",
+        description: "Profile not found.",
+        variant: "destructive",
+      });
       return;
     }
     try {
+      const trimmedSummary = values.summary_override.trim();
+      const trimmedHeadline = values.headline.trim();
       const created = await createMutation.mutateAsync({
         profile_id: profileId,
-        name: values.name,
-        slug: values.slug,
-        headline: values.headline,
-        summary_override: values.summary_override,
+        name: values.name.trim(),
+        slug: values.slug.trim(),
+        headline: trimmedHeadline || undefined,
+        summary_override: trimmedSummary,
         visibility: values.visibility,
       } as CreateResumePayload);
-      toast.success("Resume created");
+      toast({
+        title: "Created",
+        description: "Resume created",
+        variant: "success",
+      });
       navigate(`/dashboard/resumes/${created.id}`, { replace: true });
-    } catch {
-      toast.error("Could not create resume. Try again.");
+    } catch (err) {
+      handleError(err, "create resume");
     }
   };
 
@@ -607,7 +651,15 @@ export default function ResumeEditorPage() {
                 size="sm"
                 variant="outline"
                 className="h-8 px-3 text-sm"
-                onClick={saveNow}
+                onClick={async () => {
+                  const ok = await saveNow();
+                  toast({
+                    description: ok
+                      ? "Resume updated"
+                      : "Could not update resume. Try again.",
+                    variant: ok ? "success" : "destructive",
+                  });
+                }}
                 disabled={saveStatus === "saving" || !isDirty}
               >
                 <Save size={13} className="mr-1.5" />
@@ -682,6 +734,13 @@ export default function ResumeEditorPage() {
               <p>Toggle editor or preview from the toolbar.</p>
             </div>
           )}
+
+          <UpgradeModal
+            open={showUpgradeModal}
+            onOpenChange={setShowUpgradeModal}
+            feature="resumes"
+            limit={subscription?.usage.resumes.limit}
+          />
         </div>
       </div>
     </TooltipProvider>

@@ -7,7 +7,6 @@ import {
   isBefore,
   subDays,
 } from "date-fns";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import {
@@ -60,6 +59,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { useCurrentProfile } from "@/hooks/useCurrentProfile";
+import { useToast } from "@/hooks/use-toast";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -226,6 +226,7 @@ function ResumeCard({
   onDelete: (id: string, name: string) => void;
 }) {
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const modified = useMemo(() => {
     try {
@@ -240,7 +241,11 @@ function ResumeCard({
   const handleCopyLink = () => {
     const resumeUrl = `${window.location.origin}/r/${resume.slug}`;
     navigator.clipboard.writeText(resumeUrl);
-    toast.success("Link copied");
+    toast({
+      title: "Success",
+        description: "Link copied",
+        variant: "success",
+    });
   };
 
   return (
@@ -413,6 +418,7 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function Resumes() {
   const navigate = useNavigate();
+  const {toast} = useToast();
   const {profileId } = useCurrentProfile();
   const {
     data: resumes = [],
@@ -501,9 +507,17 @@ function Resumes() {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success(`"${deleteTarget.name}" deleted`);
+      toast({
+        title: "Deleted",
+        description: `"${deleteTarget.name}" deleted`,
+        variant:"destructive"
+      });
     } catch {
-      toast.error("Could not delete resume. Try again.");
+      toast({
+        title: "Failed",
+        description: "Could not delete resume. Try again.",
+        variant: "destructive",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -524,7 +538,7 @@ function Resumes() {
         </div>
         <Button
           size="sm"
-          onClick={() => navigate("/dashboard/r/builder")}
+          onClick={() => navigate("/dashboard/r/new")}
           className="shrink-0"
         >
           <Plus size={14} className="mr-1.5" />

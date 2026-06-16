@@ -29,8 +29,8 @@ import {
   Globe,
   CheckCircle2,
 } from "lucide-react";
-import { toast } from "sonner";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
+import { useToast } from "@/hooks/use-toast";
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function getInitials(first?: string, last?: string) {
   return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "?";
@@ -139,6 +139,7 @@ export function ProfileEditForm({
 }: ProfileEditFormProps) {
   const isNew = !profile;
   const socials = (profile?.social_links ?? {}) as Record<string, string>;
+  const { toast } = useToast();
 
   const {
     register,
@@ -201,11 +202,17 @@ export function ProfileEditForm({
       } else {
         await updateMutation.mutateAsync({ id: profile.id, payload });
       }
-      toast.success("Profile saved successfully");
+       toast({
+         description: "Profile saved successfully",
+         variant: "success",
+       });
       onSaved();
     } catch (error) {
       console.error("Save error:", error);
-      toast.error("Failed to save profile. Please try again.");
+      toast({
+        description: "Failed to save profile. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 

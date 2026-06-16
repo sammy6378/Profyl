@@ -23,7 +23,7 @@ export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
   @Post()
-  @UseGuards(AuthGuard('jwt'), SubscriptionGuard)
+  @UseGuards(AuthGuard('jwt-at'), SubscriptionGuard)
   @RequireSubscriptionAction('create_application')
   @UsePipes(new ZodValidationPipe(applicationSchema))
   create(@Body() createApplicationDto: Prisma.ApplicationCreateInput) {

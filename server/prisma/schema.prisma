@@ -104,7 +104,7 @@ model Auth {
   // reference
   Profile             Profile?
   Subscription        Subscription?
-  Payment             Payment?
+  Payment             Payment[]
   CouponUsage         CouponUsage?
   StudentVerification StudentVerification?
 }
@@ -132,7 +132,7 @@ model Subscription {
 model Payment {
   id String @id @default(uuid())
 
-  auth_id String @unique
+  auth_id String
 
   subscription_id String?
 
@@ -162,6 +162,8 @@ model Payment {
   user Auth @relation(fields: [auth_id], references: [id])
 
   subscription Subscription? @relation(fields: [subscription_id], references: [id])
+
+   @@index([auth_id])
 }
 
 // coupon
