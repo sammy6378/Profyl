@@ -58,7 +58,29 @@ const stripePromise = stripePublishableKey
   ? loadStripe(stripePublishableKey)
   : null;
 
-const PLANS = {
+const PLANS: Record<
+  Plan,
+  {
+    name: string;
+    price: string;
+    priceYearly: string;
+    description: string;
+    features: string[];
+    icon: typeof Zap;
+  }
+> = {
+  FREE: {
+    name: "Free",
+    price: "$0",
+    priceYearly: "$0",
+    description: "Get started with the essentials",
+    features: [
+      "Basic profile setup",
+      "Limited applications",
+      "Community support",
+    ],
+    icon: Sparkles,
+  },
   PRO: {
     name: "Pro",
     price: "$9",
@@ -88,6 +110,8 @@ const PLANS = {
     icon: Shield,
   },
 };
+
+const PAID_PLAN_KEYS: Exclude<Plan, "FREE">[] = ["PRO", "ENTERPRISE"];
 
 interface PaymentPageProps {
   selectedPlan?: Plan;
@@ -344,10 +368,10 @@ export function PaymentPage({ selectedPlan = "PRO" }: PaymentPageProps) {
 
       {/* Plan Cards */}
       <div className="grid md:grid-cols-2 gap-6">
-        {Object.entries(PLANS).map(([key, planData]) => {
-          const isSelected = plan === (key as Plan);
+        {PAID_PLAN_KEYS.map((key) => {
+          const planData = PLANS[key];
+          const isSelected = plan === key;
           const Icon = planData.icon;
-          const isFree = key === "FREE";
           const yearlyPrice = planData.priceYearly;
 
           return (
@@ -356,17 +380,14 @@ export function PaymentPage({ selectedPlan = "PRO" }: PaymentPageProps) {
               className={cn(
                 "relative cursor-pointer transition-all hover:shadow-lg",
                 isSelected && "ring-2 ring-primary shadow-lg",
-                isFree && "bg-muted/30",
               )}
-              onClick={() => setPlan(key as Plan)}
+              onClick={() => setPlan(key)}
             >
-              {!isFree && (
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground">
-                    Popular
-                  </Badge>
-                </div>
-              )}
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2">
+                <Badge className="bg-primary text-primary-foreground">
+                  Popular
+                </Badge>
+              </div>
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <div
@@ -408,7 +429,7 @@ export function PaymentPage({ selectedPlan = "PRO" }: PaymentPageProps) {
                 <Button
                   className="w-full"
                   variant={isSelected ? "default" : "outline"}
-                  onClick={() => setPlan(key as Plan)}
+                  onClick={() => setPlan(key)}
                 >
                   {isSelected ? "Selected" : "Select"}
                 </Button>
