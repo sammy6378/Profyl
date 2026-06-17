@@ -1,3 +1,9 @@
+import {
+  getAccessToken,
+  getPersistedAccessToken,
+  useAuthStore,
+} from "@/api/store/store";
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
 
@@ -26,7 +32,6 @@ export async function apiCall<TResponse, TBody = unknown>(
   endpoint: string,
   options: ApiCallOptions<TBody> = {},
 ) {
-  const { useAuthStore, getAccessToken } = await import("@/api/store/store");
   const {
     body,
     headers,
@@ -36,7 +41,7 @@ export async function apiCall<TResponse, TBody = unknown>(
     ...requestOptions
   } = options;
 
-  const token = options.token ?? getAccessToken();
+  const token = options.token ?? getAccessToken() ?? getPersistedAccessToken();
   const availableToken = pass ? pass : token;
   const url = buildUrl(endpoint, query);
 
@@ -62,10 +67,12 @@ export async function apiCall<TResponse, TBody = unknown>(
 
   if (!response.ok) {
     if (response.status === 401) {
+      const authState = useAuthStore.getState();
       const path = `${window.location.pathname}${window.location.search}`;
-      useAuthStore
-        .getState()
-        .signout(path.startsWith("/dashboard") ? path : null);
+
+      if (availableToken || authState.hydrated) {
+        authState.signout(path.startsWith("/dashboard") ? path : null);
+      }
     }
     throw new ApiError(response.status, payload);
   }

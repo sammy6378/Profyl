@@ -88,3 +88,27 @@ export function getAccessToken() {
 export function getRefreshToken() {
   return useAuthStore.getState().tokens?.refresh_token;
 }
+
+type PersistedAuthState = {
+  state?: {
+    tokens?: AuthTokens | null;
+  };
+};
+
+export function getPersistedAccessToken() {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  try {
+    const raw = localStorage.getItem("profyl-auth");
+    if (!raw) {
+      return undefined;
+    }
+
+    const parsed = JSON.parse(raw) as PersistedAuthState;
+    return parsed.state?.tokens?.access_token;
+  } catch {
+    return undefined;
+  }
+}
