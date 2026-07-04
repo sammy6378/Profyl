@@ -92,7 +92,7 @@ export const resumeService = {
   },
 
   getPublicResume(slug: string) {
-    return getRequest<ResumeWithItems>(`resume/${slug}`);
+    return getRequest<ResumeWithItems>(`resume/public/${slug}`);
   },
 
   getProfileViaResume(id: string) {

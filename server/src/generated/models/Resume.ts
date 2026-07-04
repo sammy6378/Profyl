@@ -27,6 +27,7 @@ export type AggregateResume = {
 export type ResumeMinAggregateOutputType = {
   id: string | null
   profile_id: string | null
+  template_id: string | null
   name: string | null
   slug: string | null
   headline: string | null
@@ -39,6 +40,7 @@ export type ResumeMinAggregateOutputType = {
 export type ResumeMaxAggregateOutputType = {
   id: string | null
   profile_id: string | null
+  template_id: string | null
   name: string | null
   slug: string | null
   headline: string | null
@@ -51,6 +53,7 @@ export type ResumeMaxAggregateOutputType = {
 export type ResumeCountAggregateOutputType = {
   id: number
   profile_id: number
+  template_id: number
   name: number
   slug: number
   headline: number
@@ -65,6 +68,7 @@ export type ResumeCountAggregateOutputType = {
 export type ResumeMinAggregateInputType = {
   id?: true
   profile_id?: true
+  template_id?: true
   name?: true
   slug?: true
   headline?: true
@@ -77,6 +81,7 @@ export type ResumeMinAggregateInputType = {
 export type ResumeMaxAggregateInputType = {
   id?: true
   profile_id?: true
+  template_id?: true
   name?: true
   slug?: true
   headline?: true
@@ -89,6 +94,7 @@ export type ResumeMaxAggregateInputType = {
 export type ResumeCountAggregateInputType = {
   id?: true
   profile_id?: true
+  template_id?: true
   name?: true
   slug?: true
   headline?: true
@@ -174,6 +180,7 @@ export type ResumeGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type ResumeGroupByOutputType = {
   id: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline: string | null
@@ -207,6 +214,7 @@ export type ResumeWhereInput = {
   NOT?: Prisma.ResumeWhereInput | Prisma.ResumeWhereInput[]
   id?: Prisma.StringFilter<"Resume"> | string
   profile_id?: Prisma.StringFilter<"Resume"> | string
+  template_id?: Prisma.StringFilter<"Resume"> | string
   name?: Prisma.StringFilter<"Resume"> | string
   slug?: Prisma.StringFilter<"Resume"> | string
   headline?: Prisma.StringNullableFilter<"Resume"> | string | null
@@ -215,6 +223,7 @@ export type ResumeWhereInput = {
   created_at?: Prisma.DateTimeFilter<"Resume"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Resume"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  Template?: Prisma.XOR<Prisma.TemplateScalarRelationFilter, Prisma.TemplateWhereInput>
   ResumeExperience?: Prisma.ResumeExperienceListRelationFilter
   ResumeEducation?: Prisma.ResumeEducationListRelationFilter
   ResumeProject?: Prisma.ResumeProjectListRelationFilter
@@ -227,6 +236,7 @@ export type ResumeWhereInput = {
 export type ResumeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   profile_id?: Prisma.SortOrder
+  template_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   headline?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -235,6 +245,7 @@ export type ResumeOrderByWithRelationInput = {
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   Profile?: Prisma.ProfileOrderByWithRelationInput
+  Template?: Prisma.TemplateOrderByWithRelationInput
   ResumeExperience?: Prisma.ResumeExperienceOrderByRelationAggregateInput
   ResumeEducation?: Prisma.ResumeEducationOrderByRelationAggregateInput
   ResumeProject?: Prisma.ResumeProjectOrderByRelationAggregateInput
@@ -251,6 +262,7 @@ export type ResumeWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ResumeWhereInput[]
   NOT?: Prisma.ResumeWhereInput | Prisma.ResumeWhereInput[]
   profile_id?: Prisma.StringFilter<"Resume"> | string
+  template_id?: Prisma.StringFilter<"Resume"> | string
   name?: Prisma.StringFilter<"Resume"> | string
   headline?: Prisma.StringNullableFilter<"Resume"> | string | null
   summary_override?: Prisma.StringFilter<"Resume"> | string
@@ -258,6 +270,7 @@ export type ResumeWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeFilter<"Resume"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Resume"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
+  Template?: Prisma.XOR<Prisma.TemplateScalarRelationFilter, Prisma.TemplateWhereInput>
   ResumeExperience?: Prisma.ResumeExperienceListRelationFilter
   ResumeEducation?: Prisma.ResumeEducationListRelationFilter
   ResumeProject?: Prisma.ResumeProjectListRelationFilter
@@ -270,6 +283,7 @@ export type ResumeWhereUniqueInput = Prisma.AtLeast<{
 export type ResumeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   profile_id?: Prisma.SortOrder
+  template_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   headline?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -288,6 +302,7 @@ export type ResumeScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ResumeScalarWhereWithAggregatesInput | Prisma.ResumeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Resume"> | string
   profile_id?: Prisma.StringWithAggregatesFilter<"Resume"> | string
+  template_id?: Prisma.StringWithAggregatesFilter<"Resume"> | string
   name?: Prisma.StringWithAggregatesFilter<"Resume"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Resume"> | string
   headline?: Prisma.StringNullableWithAggregatesFilter<"Resume"> | string | null
@@ -307,6 +322,7 @@ export type ResumeCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -319,6 +335,7 @@ export type ResumeCreateInput = {
 export type ResumeUncheckedCreateInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -345,6 +362,7 @@ export type ResumeUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -357,6 +375,7 @@ export type ResumeUpdateInput = {
 export type ResumeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -376,6 +395,7 @@ export type ResumeUncheckedUpdateInput = {
 export type ResumeCreateManyInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -399,6 +419,7 @@ export type ResumeUpdateManyMutationInput = {
 export type ResumeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -421,6 +442,7 @@ export type ResumeOrderByRelationAggregateInput = {
 export type ResumeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profile_id?: Prisma.SortOrder
+  template_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   headline?: Prisma.SortOrder
@@ -433,6 +455,7 @@ export type ResumeCountOrderByAggregateInput = {
 export type ResumeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profile_id?: Prisma.SortOrder
+  template_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   headline?: Prisma.SortOrder
@@ -445,6 +468,7 @@ export type ResumeMaxOrderByAggregateInput = {
 export type ResumeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profile_id?: Prisma.SortOrder
+  template_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   headline?: Prisma.SortOrder
@@ -610,6 +634,48 @@ export type ResumeUpdateOneWithoutApplicationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ResumeUpdateToOneWithWhereWithoutApplicationInput, Prisma.ResumeUpdateWithoutApplicationInput>, Prisma.ResumeUncheckedUpdateWithoutApplicationInput>
 }
 
+export type ResumeCreateNestedManyWithoutTemplateInput = {
+  create?: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput> | Prisma.ResumeCreateWithoutTemplateInput[] | Prisma.ResumeUncheckedCreateWithoutTemplateInput[]
+  connectOrCreate?: Prisma.ResumeCreateOrConnectWithoutTemplateInput | Prisma.ResumeCreateOrConnectWithoutTemplateInput[]
+  createMany?: Prisma.ResumeCreateManyTemplateInputEnvelope
+  connect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+}
+
+export type ResumeUncheckedCreateNestedManyWithoutTemplateInput = {
+  create?: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput> | Prisma.ResumeCreateWithoutTemplateInput[] | Prisma.ResumeUncheckedCreateWithoutTemplateInput[]
+  connectOrCreate?: Prisma.ResumeCreateOrConnectWithoutTemplateInput | Prisma.ResumeCreateOrConnectWithoutTemplateInput[]
+  createMany?: Prisma.ResumeCreateManyTemplateInputEnvelope
+  connect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+}
+
+export type ResumeUpdateManyWithoutTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput> | Prisma.ResumeCreateWithoutTemplateInput[] | Prisma.ResumeUncheckedCreateWithoutTemplateInput[]
+  connectOrCreate?: Prisma.ResumeCreateOrConnectWithoutTemplateInput | Prisma.ResumeCreateOrConnectWithoutTemplateInput[]
+  upsert?: Prisma.ResumeUpsertWithWhereUniqueWithoutTemplateInput | Prisma.ResumeUpsertWithWhereUniqueWithoutTemplateInput[]
+  createMany?: Prisma.ResumeCreateManyTemplateInputEnvelope
+  set?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  disconnect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  delete?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  connect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  update?: Prisma.ResumeUpdateWithWhereUniqueWithoutTemplateInput | Prisma.ResumeUpdateWithWhereUniqueWithoutTemplateInput[]
+  updateMany?: Prisma.ResumeUpdateManyWithWhereWithoutTemplateInput | Prisma.ResumeUpdateManyWithWhereWithoutTemplateInput[]
+  deleteMany?: Prisma.ResumeScalarWhereInput | Prisma.ResumeScalarWhereInput[]
+}
+
+export type ResumeUncheckedUpdateManyWithoutTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput> | Prisma.ResumeCreateWithoutTemplateInput[] | Prisma.ResumeUncheckedCreateWithoutTemplateInput[]
+  connectOrCreate?: Prisma.ResumeCreateOrConnectWithoutTemplateInput | Prisma.ResumeCreateOrConnectWithoutTemplateInput[]
+  upsert?: Prisma.ResumeUpsertWithWhereUniqueWithoutTemplateInput | Prisma.ResumeUpsertWithWhereUniqueWithoutTemplateInput[]
+  createMany?: Prisma.ResumeCreateManyTemplateInputEnvelope
+  set?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  disconnect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  delete?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  connect?: Prisma.ResumeWhereUniqueInput | Prisma.ResumeWhereUniqueInput[]
+  update?: Prisma.ResumeUpdateWithWhereUniqueWithoutTemplateInput | Prisma.ResumeUpdateWithWhereUniqueWithoutTemplateInput[]
+  updateMany?: Prisma.ResumeUpdateManyWithWhereWithoutTemplateInput | Prisma.ResumeUpdateManyWithWhereWithoutTemplateInput[]
+  deleteMany?: Prisma.ResumeScalarWhereInput | Prisma.ResumeScalarWhereInput[]
+}
+
 export type ResumeCreateWithoutProfileInput = {
   id?: string
   name: string
@@ -619,6 +685,7 @@ export type ResumeCreateWithoutProfileInput = {
   visibility?: $Enums.VISIBLE
   created_at?: Date | string
   updated_at?: Date | string
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -630,6 +697,7 @@ export type ResumeCreateWithoutProfileInput = {
 
 export type ResumeUncheckedCreateWithoutProfileInput = {
   id?: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -678,6 +746,7 @@ export type ResumeScalarWhereInput = {
   NOT?: Prisma.ResumeScalarWhereInput | Prisma.ResumeScalarWhereInput[]
   id?: Prisma.StringFilter<"Resume"> | string
   profile_id?: Prisma.StringFilter<"Resume"> | string
+  template_id?: Prisma.StringFilter<"Resume"> | string
   name?: Prisma.StringFilter<"Resume"> | string
   slug?: Prisma.StringFilter<"Resume"> | string
   headline?: Prisma.StringNullableFilter<"Resume"> | string | null
@@ -697,6 +766,7 @@ export type ResumeCreateWithoutResumeExperienceInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
   ResumeSkill?: Prisma.ResumeSkillCreateNestedManyWithoutResumeInput
@@ -708,6 +778,7 @@ export type ResumeCreateWithoutResumeExperienceInput = {
 export type ResumeUncheckedCreateWithoutResumeExperienceInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -749,6 +820,7 @@ export type ResumeUpdateWithoutResumeExperienceInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
   ResumeSkill?: Prisma.ResumeSkillUpdateManyWithoutResumeNestedInput
@@ -760,6 +832,7 @@ export type ResumeUpdateWithoutResumeExperienceInput = {
 export type ResumeUncheckedUpdateWithoutResumeExperienceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -785,6 +858,7 @@ export type ResumeCreateWithoutResumeEducationInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
   ResumeSkill?: Prisma.ResumeSkillCreateNestedManyWithoutResumeInput
@@ -796,6 +870,7 @@ export type ResumeCreateWithoutResumeEducationInput = {
 export type ResumeUncheckedCreateWithoutResumeEducationInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -837,6 +912,7 @@ export type ResumeUpdateWithoutResumeEducationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
   ResumeSkill?: Prisma.ResumeSkillUpdateManyWithoutResumeNestedInput
@@ -848,6 +924,7 @@ export type ResumeUpdateWithoutResumeEducationInput = {
 export type ResumeUncheckedUpdateWithoutResumeEducationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -873,6 +950,7 @@ export type ResumeCreateWithoutResumeProjectInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeSkill?: Prisma.ResumeSkillCreateNestedManyWithoutResumeInput
@@ -884,6 +962,7 @@ export type ResumeCreateWithoutResumeProjectInput = {
 export type ResumeUncheckedCreateWithoutResumeProjectInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -925,6 +1004,7 @@ export type ResumeUpdateWithoutResumeProjectInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeSkill?: Prisma.ResumeSkillUpdateManyWithoutResumeNestedInput
@@ -936,6 +1016,7 @@ export type ResumeUpdateWithoutResumeProjectInput = {
 export type ResumeUncheckedUpdateWithoutResumeProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -961,6 +1042,7 @@ export type ResumeCreateWithoutResumeSkillInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -972,6 +1054,7 @@ export type ResumeCreateWithoutResumeSkillInput = {
 export type ResumeUncheckedCreateWithoutResumeSkillInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -1013,6 +1096,7 @@ export type ResumeUpdateWithoutResumeSkillInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -1024,6 +1108,7 @@ export type ResumeUpdateWithoutResumeSkillInput = {
 export type ResumeUncheckedUpdateWithoutResumeSkillInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1049,6 +1134,7 @@ export type ResumeCreateWithoutResumeCertificationInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -1060,6 +1146,7 @@ export type ResumeCreateWithoutResumeCertificationInput = {
 export type ResumeUncheckedCreateWithoutResumeCertificationInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -1101,6 +1188,7 @@ export type ResumeUpdateWithoutResumeCertificationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -1112,6 +1200,7 @@ export type ResumeUpdateWithoutResumeCertificationInput = {
 export type ResumeUncheckedUpdateWithoutResumeCertificationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1137,6 +1226,7 @@ export type ResumeCreateWithoutCoverLetterInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -1148,6 +1238,7 @@ export type ResumeCreateWithoutCoverLetterInput = {
 export type ResumeUncheckedCreateWithoutCoverLetterInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -1189,6 +1280,7 @@ export type ResumeUpdateWithoutCoverLetterInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -1200,6 +1292,7 @@ export type ResumeUpdateWithoutCoverLetterInput = {
 export type ResumeUncheckedUpdateWithoutCoverLetterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1225,6 +1318,7 @@ export type ResumeCreateWithoutApplicationInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  Template: Prisma.TemplateCreateNestedOneWithoutResumeInput
   ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
   ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
   ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
@@ -1236,6 +1330,7 @@ export type ResumeCreateWithoutApplicationInput = {
 export type ResumeUncheckedCreateWithoutApplicationInput = {
   id?: string
   profile_id: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -1277,6 +1372,7 @@ export type ResumeUpdateWithoutApplicationInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -1288,6 +1384,7 @@ export type ResumeUpdateWithoutApplicationInput = {
 export type ResumeUncheckedUpdateWithoutApplicationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1303,8 +1400,73 @@ export type ResumeUncheckedUpdateWithoutApplicationInput = {
   CoverLetter?: Prisma.CoverLetterUncheckedUpdateManyWithoutResumeNestedInput
 }
 
+export type ResumeCreateWithoutTemplateInput = {
+  id?: string
+  name: string
+  slug: string
+  headline?: string | null
+  summary_override: string
+  visibility?: $Enums.VISIBLE
+  created_at?: Date | string
+  updated_at?: Date | string
+  Profile: Prisma.ProfileCreateNestedOneWithoutResumeInput
+  ResumeExperience?: Prisma.ResumeExperienceCreateNestedManyWithoutResumeInput
+  ResumeEducation?: Prisma.ResumeEducationCreateNestedManyWithoutResumeInput
+  ResumeProject?: Prisma.ResumeProjectCreateNestedManyWithoutResumeInput
+  ResumeSkill?: Prisma.ResumeSkillCreateNestedManyWithoutResumeInput
+  ResumeCertification?: Prisma.ResumeCertificationCreateNestedManyWithoutResumeInput
+  CoverLetter?: Prisma.CoverLetterCreateNestedManyWithoutResumeInput
+  Application?: Prisma.ApplicationCreateNestedManyWithoutResumeInput
+}
+
+export type ResumeUncheckedCreateWithoutTemplateInput = {
+  id?: string
+  profile_id: string
+  name: string
+  slug: string
+  headline?: string | null
+  summary_override: string
+  visibility?: $Enums.VISIBLE
+  created_at?: Date | string
+  updated_at?: Date | string
+  ResumeExperience?: Prisma.ResumeExperienceUncheckedCreateNestedManyWithoutResumeInput
+  ResumeEducation?: Prisma.ResumeEducationUncheckedCreateNestedManyWithoutResumeInput
+  ResumeProject?: Prisma.ResumeProjectUncheckedCreateNestedManyWithoutResumeInput
+  ResumeSkill?: Prisma.ResumeSkillUncheckedCreateNestedManyWithoutResumeInput
+  ResumeCertification?: Prisma.ResumeCertificationUncheckedCreateNestedManyWithoutResumeInput
+  CoverLetter?: Prisma.CoverLetterUncheckedCreateNestedManyWithoutResumeInput
+  Application?: Prisma.ApplicationUncheckedCreateNestedManyWithoutResumeInput
+}
+
+export type ResumeCreateOrConnectWithoutTemplateInput = {
+  where: Prisma.ResumeWhereUniqueInput
+  create: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput>
+}
+
+export type ResumeCreateManyTemplateInputEnvelope = {
+  data: Prisma.ResumeCreateManyTemplateInput | Prisma.ResumeCreateManyTemplateInput[]
+  skipDuplicates?: boolean
+}
+
+export type ResumeUpsertWithWhereUniqueWithoutTemplateInput = {
+  where: Prisma.ResumeWhereUniqueInput
+  update: Prisma.XOR<Prisma.ResumeUpdateWithoutTemplateInput, Prisma.ResumeUncheckedUpdateWithoutTemplateInput>
+  create: Prisma.XOR<Prisma.ResumeCreateWithoutTemplateInput, Prisma.ResumeUncheckedCreateWithoutTemplateInput>
+}
+
+export type ResumeUpdateWithWhereUniqueWithoutTemplateInput = {
+  where: Prisma.ResumeWhereUniqueInput
+  data: Prisma.XOR<Prisma.ResumeUpdateWithoutTemplateInput, Prisma.ResumeUncheckedUpdateWithoutTemplateInput>
+}
+
+export type ResumeUpdateManyWithWhereWithoutTemplateInput = {
+  where: Prisma.ResumeScalarWhereInput
+  data: Prisma.XOR<Prisma.ResumeUpdateManyMutationInput, Prisma.ResumeUncheckedUpdateManyWithoutTemplateInput>
+}
+
 export type ResumeCreateManyProfileInput = {
   id?: string
+  template_id: string
   name: string
   slug: string
   headline?: string | null
@@ -1323,6 +1485,7 @@ export type ResumeUpdateWithoutProfileInput = {
   visibility?: Prisma.EnumVISIBLEFieldUpdateOperationsInput | $Enums.VISIBLE
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Template?: Prisma.TemplateUpdateOneRequiredWithoutResumeNestedInput
   ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
   ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
   ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
@@ -1334,6 +1497,7 @@ export type ResumeUpdateWithoutProfileInput = {
 
 export type ResumeUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1352,6 +1516,69 @@ export type ResumeUncheckedUpdateWithoutProfileInput = {
 
 export type ResumeUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  template_id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary_override?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumVISIBLEFieldUpdateOperationsInput | $Enums.VISIBLE
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ResumeCreateManyTemplateInput = {
+  id?: string
+  profile_id: string
+  name: string
+  slug: string
+  headline?: string | null
+  summary_override: string
+  visibility?: $Enums.VISIBLE
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type ResumeUpdateWithoutTemplateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary_override?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumVISIBLEFieldUpdateOperationsInput | $Enums.VISIBLE
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Profile?: Prisma.ProfileUpdateOneRequiredWithoutResumeNestedInput
+  ResumeExperience?: Prisma.ResumeExperienceUpdateManyWithoutResumeNestedInput
+  ResumeEducation?: Prisma.ResumeEducationUpdateManyWithoutResumeNestedInput
+  ResumeProject?: Prisma.ResumeProjectUpdateManyWithoutResumeNestedInput
+  ResumeSkill?: Prisma.ResumeSkillUpdateManyWithoutResumeNestedInput
+  ResumeCertification?: Prisma.ResumeCertificationUpdateManyWithoutResumeNestedInput
+  CoverLetter?: Prisma.CoverLetterUpdateManyWithoutResumeNestedInput
+  Application?: Prisma.ApplicationUpdateManyWithoutResumeNestedInput
+}
+
+export type ResumeUncheckedUpdateWithoutTemplateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profile_id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary_override?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumVISIBLEFieldUpdateOperationsInput | $Enums.VISIBLE
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ResumeExperience?: Prisma.ResumeExperienceUncheckedUpdateManyWithoutResumeNestedInput
+  ResumeEducation?: Prisma.ResumeEducationUncheckedUpdateManyWithoutResumeNestedInput
+  ResumeProject?: Prisma.ResumeProjectUncheckedUpdateManyWithoutResumeNestedInput
+  ResumeSkill?: Prisma.ResumeSkillUncheckedUpdateManyWithoutResumeNestedInput
+  ResumeCertification?: Prisma.ResumeCertificationUncheckedUpdateManyWithoutResumeNestedInput
+  CoverLetter?: Prisma.CoverLetterUncheckedUpdateManyWithoutResumeNestedInput
+  Application?: Prisma.ApplicationUncheckedUpdateManyWithoutResumeNestedInput
+}
+
+export type ResumeUncheckedUpdateManyWithoutTemplateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profile_id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1449,6 +1676,7 @@ export type ResumeCountOutputTypeCountApplicationArgs<ExtArgs extends runtime.Ty
 export type ResumeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   profile_id?: boolean
+  template_id?: boolean
   name?: boolean
   slug?: boolean
   headline?: boolean
@@ -1457,6 +1685,7 @@ export type ResumeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   created_at?: boolean
   updated_at?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
   ResumeExperience?: boolean | Prisma.Resume$ResumeExperienceArgs<ExtArgs>
   ResumeEducation?: boolean | Prisma.Resume$ResumeEducationArgs<ExtArgs>
   ResumeProject?: boolean | Prisma.Resume$ResumeProjectArgs<ExtArgs>
@@ -1470,6 +1699,7 @@ export type ResumeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type ResumeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   profile_id?: boolean
+  template_id?: boolean
   name?: boolean
   slug?: boolean
   headline?: boolean
@@ -1478,11 +1708,13 @@ export type ResumeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   created_at?: boolean
   updated_at?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["resume"]>
 
 export type ResumeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   profile_id?: boolean
+  template_id?: boolean
   name?: boolean
   slug?: boolean
   headline?: boolean
@@ -1491,11 +1723,13 @@ export type ResumeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   created_at?: boolean
   updated_at?: boolean
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["resume"]>
 
 export type ResumeSelectScalar = {
   id?: boolean
   profile_id?: boolean
+  template_id?: boolean
   name?: boolean
   slug?: boolean
   headline?: boolean
@@ -1505,9 +1739,10 @@ export type ResumeSelectScalar = {
   updated_at?: boolean
 }
 
-export type ResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profile_id" | "name" | "slug" | "headline" | "summary_override" | "visibility" | "created_at" | "updated_at", ExtArgs["result"]["resume"]>
+export type ResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profile_id" | "template_id" | "name" | "slug" | "headline" | "summary_override" | "visibility" | "created_at" | "updated_at", ExtArgs["result"]["resume"]>
 export type ResumeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
   ResumeExperience?: boolean | Prisma.Resume$ResumeExperienceArgs<ExtArgs>
   ResumeEducation?: boolean | Prisma.Resume$ResumeEducationArgs<ExtArgs>
   ResumeProject?: boolean | Prisma.Resume$ResumeProjectArgs<ExtArgs>
@@ -1519,15 +1754,18 @@ export type ResumeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 }
 export type ResumeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
 }
 export type ResumeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
+  Template?: boolean | Prisma.TemplateDefaultArgs<ExtArgs>
 }
 
 export type $ResumePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Resume"
   objects: {
     Profile: Prisma.$ProfilePayload<ExtArgs>
+    Template: Prisma.$TemplatePayload<ExtArgs>
     ResumeExperience: Prisma.$ResumeExperiencePayload<ExtArgs>[]
     ResumeEducation: Prisma.$ResumeEducationPayload<ExtArgs>[]
     ResumeProject: Prisma.$ResumeProjectPayload<ExtArgs>[]
@@ -1539,6 +1777,7 @@ export type $ResumePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     profile_id: string
+    template_id: string
     name: string
     slug: string
     headline: string | null
@@ -1941,6 +2180,7 @@ readonly fields: ResumeFieldRefs;
 export interface Prisma__ResumeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   Profile<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Template<T extends Prisma.TemplateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TemplateDefaultArgs<ExtArgs>>): Prisma.Prisma__TemplateClient<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ResumeExperience<T extends Prisma.Resume$ResumeExperienceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resume$ResumeExperienceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResumeExperiencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ResumeEducation<T extends Prisma.Resume$ResumeEducationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resume$ResumeEducationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResumeEducationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ResumeProject<T extends Prisma.Resume$ResumeProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resume$ResumeProjectArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResumeProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1979,6 +2219,7 @@ export interface Prisma__ResumeClient<T, Null = never, ExtArgs extends runtime.T
 export interface ResumeFieldRefs {
   readonly id: Prisma.FieldRef<"Resume", 'String'>
   readonly profile_id: Prisma.FieldRef<"Resume", 'String'>
+  readonly template_id: Prisma.FieldRef<"Resume", 'String'>
   readonly name: Prisma.FieldRef<"Resume", 'String'>
   readonly slug: Prisma.FieldRef<"Resume", 'String'>
   readonly headline: Prisma.FieldRef<"Resume", 'String'>

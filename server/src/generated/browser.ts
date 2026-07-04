@@ -132,3 +132,8 @@ export type Application = Prisma.ApplicationModel
  * 
  */
 export type Analytics = Prisma.AnalyticsModel
+/**
+ * Model Template
+ * 
+ */
+export type Template = Prisma.TemplateModel

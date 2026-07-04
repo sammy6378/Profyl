@@ -36,7 +36,7 @@ export class ResumeController {
     return this.resumeService.findAll(profileId!);
   }
 
-  @Get(':slug')
+  @Get('public/:slug')
   @Public()
   getPublicResume(@Param('slug') slug: string) {
     return this.resumeService.getPublicResume(slug);

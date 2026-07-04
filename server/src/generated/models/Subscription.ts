@@ -283,7 +283,7 @@ export type SubscriptionCreateInput = {
   id?: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -297,7 +297,7 @@ export type SubscriptionUncheckedCreateInput = {
   auth_id: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -336,7 +336,7 @@ export type SubscriptionCreateManyInput = {
   auth_id: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -475,7 +475,7 @@ export type SubscriptionCreateWithoutUserInput = {
   id?: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -487,7 +487,7 @@ export type SubscriptionUncheckedCreateWithoutUserInput = {
   id?: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -539,7 +539,7 @@ export type SubscriptionCreateWithoutPaymentInput = {
   id?: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string
@@ -552,7 +552,7 @@ export type SubscriptionUncheckedCreateWithoutPaymentInput = {
   auth_id: string
   plan?: $Enums.Plan
   status?: $Enums.SubscriptionStatus
-  billing_cycle: $Enums.BillingCycle
+  billing_cycle?: $Enums.BillingCycle
   started_at?: Date | string
   expires_at?: Date | string | null
   created_at?: Date | string

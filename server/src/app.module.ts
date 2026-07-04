@@ -23,6 +23,7 @@ import { ProfileSkillsModule } from './profile-skills/profile-skills.module';
 import { AtGuard } from './auth/guards/at.guard';
 import { SubscriptionModule } from './subscription/subscription.module';
 import { BillingModule } from './billing/billing.module';
+import { TemplatesModule } from './templates/templates.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { BillingModule } from './billing/billing.module';
     ProfileSkillsModule,
     SubscriptionModule,
     BillingModule,
+    TemplatesModule,
   ],
   controllers: [AppController],
   providers: [

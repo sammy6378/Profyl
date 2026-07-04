@@ -216,7 +216,7 @@ export type AuthWhereInput = {
   updated_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   Subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
-  Payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  Payment?: Prisma.PaymentListRelationFilter
   CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
   StudentVerification?: Prisma.XOR<Prisma.StudentVerificationNullableScalarRelationFilter, Prisma.StudentVerificationWhereInput> | null
 }
@@ -233,7 +233,7 @@ export type AuthOrderByWithRelationInput = {
   updated_at?: Prisma.SortOrder
   Profile?: Prisma.ProfileOrderByWithRelationInput
   Subscription?: Prisma.SubscriptionOrderByWithRelationInput
-  Payment?: Prisma.PaymentOrderByWithRelationInput
+  Payment?: Prisma.PaymentOrderByRelationAggregateInput
   CouponUsage?: Prisma.CouponUsageOrderByWithRelationInput
   StudentVerification?: Prisma.StudentVerificationOrderByWithRelationInput
 }
@@ -253,7 +253,7 @@ export type AuthWhereUniqueInput = Prisma.AtLeast<{
   updated_at?: Prisma.DateTimeFilter<"Auth"> | Date | string
   Profile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   Subscription?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
-  Payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
+  Payment?: Prisma.PaymentListRelationFilter
   CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
   StudentVerification?: Prisma.XOR<Prisma.StudentVerificationNullableScalarRelationFilter, Prisma.StudentVerificationWhereInput> | null
 }, "id" | "email">
@@ -300,7 +300,7 @@ export type AuthCreateInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
@@ -317,7 +317,7 @@ export type AuthUncheckedCreateInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
@@ -334,7 +334,7 @@ export type AuthUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
@@ -351,7 +351,7 @@ export type AuthUncheckedUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
@@ -526,7 +526,7 @@ export type AuthCreateWithoutSubscriptionInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
@@ -542,7 +542,7 @@ export type AuthUncheckedCreateWithoutSubscriptionInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
@@ -574,7 +574,7 @@ export type AuthUpdateWithoutSubscriptionInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
@@ -590,7 +590,7 @@ export type AuthUncheckedUpdateWithoutSubscriptionInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
@@ -687,7 +687,7 @@ export type AuthCreateWithoutStudentVerificationInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
 }
 
@@ -703,7 +703,7 @@ export type AuthUncheckedCreateWithoutStudentVerificationInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -735,7 +735,7 @@ export type AuthUpdateWithoutStudentVerificationInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
 }
 
@@ -751,7 +751,7 @@ export type AuthUncheckedUpdateWithoutStudentVerificationInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -767,7 +767,7 @@ export type AuthCreateWithoutCouponUsageInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
 
@@ -783,7 +783,7 @@ export type AuthUncheckedCreateWithoutCouponUsageInput = {
   updated_at?: Date | string
   Profile?: Prisma.ProfileUncheckedCreateNestedOneWithoutUserInput
   Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -815,7 +815,7 @@ export type AuthUpdateWithoutCouponUsageInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
 
@@ -831,7 +831,7 @@ export type AuthUncheckedUpdateWithoutCouponUsageInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Profile?: Prisma.ProfileUncheckedUpdateOneWithoutUserNestedInput
   Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -846,7 +846,7 @@ export type AuthCreateWithoutProfileInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Subscription?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationCreateNestedOneWithoutUserInput
 }
@@ -862,7 +862,7 @@ export type AuthUncheckedCreateWithoutProfileInput = {
   created_at?: Date | string
   updated_at?: Date | string
   Subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  Payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutUserInput
+  Payment?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
   CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutUserInput
   StudentVerification?: Prisma.StudentVerificationUncheckedCreateNestedOneWithoutUserInput
 }
@@ -894,7 +894,7 @@ export type AuthUpdateWithoutProfileInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Subscription?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUpdateOneWithoutUserNestedInput
 }
@@ -910,11 +910,40 @@ export type AuthUncheckedUpdateWithoutProfileInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  Payment?: Prisma.PaymentUncheckedUpdateOneWithoutUserNestedInput
+  Payment?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
   CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutUserNestedInput
   StudentVerification?: Prisma.StudentVerificationUncheckedUpdateOneWithoutUserNestedInput
 }
 
+
+/**
+ * Count Type AuthCountOutputType
+ */
+
+export type AuthCountOutputType = {
+  Payment: number
+}
+
+export type AuthCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Payment?: boolean | AuthCountOutputTypeCountPaymentArgs
+}
+
+/**
+ * AuthCountOutputType without action
+ */
+export type AuthCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthCountOutputType
+   */
+  select?: Prisma.AuthCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AuthCountOutputType without action
+ */
+export type AuthCountOutputTypeCountPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
+}
 
 
 export type AuthSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -932,6 +961,7 @@ export type AuthSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   Payment?: boolean | Prisma.Auth$PaymentArgs<ExtArgs>
   CouponUsage?: boolean | Prisma.Auth$CouponUsageArgs<ExtArgs>
   StudentVerification?: boolean | Prisma.Auth$StudentVerificationArgs<ExtArgs>
+  _count?: boolean | Prisma.AuthCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["auth"]>
 
 export type AuthSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -977,6 +1007,7 @@ export type AuthInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   Payment?: boolean | Prisma.Auth$PaymentArgs<ExtArgs>
   CouponUsage?: boolean | Prisma.Auth$CouponUsageArgs<ExtArgs>
   StudentVerification?: boolean | Prisma.Auth$StudentVerificationArgs<ExtArgs>
+  _count?: boolean | Prisma.AuthCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AuthIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 export type AuthIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -986,7 +1017,7 @@ export type $AuthPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     Profile: Prisma.$ProfilePayload<ExtArgs> | null
     Subscription: Prisma.$SubscriptionPayload<ExtArgs> | null
-    Payment: Prisma.$PaymentPayload<ExtArgs> | null
+    Payment: Prisma.$PaymentPayload<ExtArgs>[]
     CouponUsage: Prisma.$CouponUsagePayload<ExtArgs> | null
     StudentVerification: Prisma.$StudentVerificationPayload<ExtArgs> | null
   }
@@ -1396,7 +1427,7 @@ export interface Prisma__AuthClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   Profile<T extends Prisma.Auth$ProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$ProfileArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Subscription<T extends Prisma.Auth$SubscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$SubscriptionArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  Payment<T extends Prisma.Auth$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$PaymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  Payment<T extends Prisma.Auth$PaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   CouponUsage<T extends Prisma.Auth$CouponUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$CouponUsageArgs<ExtArgs>>): Prisma.Prisma__CouponUsageClient<runtime.Types.Result.GetResult<Prisma.$CouponUsagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   StudentVerification<T extends Prisma.Auth$StudentVerificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Auth$StudentVerificationArgs<ExtArgs>>): Prisma.Prisma__StudentVerificationClient<runtime.Types.Result.GetResult<Prisma.$StudentVerificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1884,6 +1915,11 @@ export type Auth$PaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   include?: Prisma.PaymentInclude<ExtArgs> | null
   where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**

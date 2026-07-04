@@ -163,7 +163,7 @@ model Payment {
 
   subscription Subscription? @relation(fields: [subscription_id], references: [id])
 
-   @@index([auth_id])
+  @@index([auth_id])
 }
 
 // coupon
@@ -347,6 +347,7 @@ model certifications {
 model Resume {
   id               String   @id @default(uuid())
   profile_id       String
+   template_id String
   name             String
   slug             String   @unique
   headline         String?
@@ -357,6 +358,7 @@ model Resume {
 
   // reference
   Profile Profile @relation(fields: [profile_id], references: [id])
+  Template Template @relation(fields: [template_id],references: [id])
 
   ResumeExperience    ResumeExperience[]
   ResumeEducation     ResumeEducation[]
@@ -493,4 +495,23 @@ model Analytics {
   user_agent     String
   viewed_at      DateTime @default(now())
   created_at     DateTime @default(now())
+}
+
+model Template {
+  id String @id @default(uuid())
+
+  name String
+
+  slug String @unique
+
+  thumbnail String
+
+  is_premium Boolean
+
+  config Json
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt()
+
+  Resume Resume[]
 }

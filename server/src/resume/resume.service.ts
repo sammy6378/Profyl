@@ -16,6 +16,9 @@ export class ResumeService {
     if (profileId) {
       return await this.dbService.resume.findMany({
         where: { profile_id: profileId },
+        include: {
+          Template: true,
+        },
       });
     }
     return await this.dbService.resume.findMany();
@@ -48,6 +51,7 @@ export class ResumeService {
           include: { Certification: true },
           orderBy: { order: 'asc' },
         },
+        Template: true,
       },
     });
 
@@ -123,9 +127,124 @@ export class ResumeService {
           include: { Certification: true },
           orderBy: { order: 'asc' },
         },
+        Template: true,
       },
     });
   }
+
+  // async updateResumeItems(
+  //   id: string,
+  //   payload: {
+  //     experience?: { id: string; order: number }[];
+  //     education?: { id: string; order: number }[];
+  //     projects?: { id: string; order: number }[];
+  //     skills?: { id: string; order: number }[];
+  //     certifications?: { id: string; order: number }[];
+  //   },
+  // ) {
+  //   await this.dbService.$transaction(async (tx) => {
+  //     const resolveSkillId = async (value: string) => {
+  //       const directSkill = await tx.skill.findUnique({
+  //         where: { id: value },
+  //         select: { id: true },
+  //       });
+
+  //       if (directSkill) {
+  //         return directSkill.id;
+  //       }
+
+  //       const profileSkill = await tx.profileSkill.findUnique({
+  //         where: { id: value },
+  //         select: { skill_id: true },
+  //       });
+
+  //       if (profileSkill) {
+  //         return profileSkill.skill_id;
+  //       }
+
+  //       throw new NotFoundException(`Skill with ID ${value} not found`);
+  //     };
+
+  //     // Delete existing items and create new ones with order
+  //     if (payload.experience) {
+  //       await tx.resumeExperience.deleteMany({
+  //         where: { resume_id: id },
+  //       });
+  //       for (const item of payload.experience) {
+  //         await tx.resumeExperience.create({
+  //           data: {
+  //             resume_id: id,
+  //             experience_id: item.id,
+  //             order: item.order,
+  //           },
+  //         });
+  //       }
+  //     }
+
+  //     if (payload.education) {
+  //       await tx.resumeEducation.deleteMany({
+  //         where: { resume_id: id },
+  //       });
+  //       for (const item of payload.education) {
+  //         await tx.resumeEducation.create({
+  //           data: {
+  //             resume_id: id,
+  //             education_id: item.id,
+  //             order: item.order,
+  //           },
+  //         });
+  //       }
+  //     }
+
+  //     if (payload.projects) {
+  //       await tx.resumeProject.deleteMany({
+  //         where: { resume_id: id },
+  //       });
+  //       for (const item of payload.projects) {
+  //         await tx.resumeProject.create({
+  //           data: {
+  //             resume_id: id,
+  //             project_id: item.id,
+  //             order: item.order,
+  //           },
+  //         });
+  //       }
+  //     }
+
+  //     if (payload.skills) {
+  //       await tx.resumeSkill.deleteMany({
+  //         where: { resume_id: id },
+  //       });
+  //       for (const item of payload.skills) {
+  //         const skillId = await resolveSkillId(item.id);
+  //         await tx.resumeSkill.create({
+  //           data: {
+  //             resume_id: id,
+  //             skill_id: skillId,
+  //             order: item.order,
+  //           },
+  //         });
+  //       }
+  //     }
+
+  //     if (payload.certifications) {
+  //       await tx.resumeCertification.deleteMany({
+  //         where: { resume_id: id },
+  //       });
+  //       for (const item of payload.certifications) {
+  //         await tx.resumeCertification.create({
+  //           data: {
+  //             resume_id: id,
+  //             certification_id: item.id,
+  //             order: item.order,
+  //           },
+  //         });
+  //       }
+  //     }
+  //   });
+
+  //   return this.getResumeWithItems(id);
+  // }
 
   async updateResumeItems(
     id: string,
@@ -137,106 +256,104 @@ export class ResumeService {
       certifications?: { id: string; order: number }[];
     },
   ) {
-    await this.dbService.$transaction(async (tx) => {
-      const resolveSkillId = async (value: string) => {
-        const directSkill = await tx.skill.findUnique({
-          where: { id: value },
-          select: { id: true },
-        });
+    // Pass configuration options to $transaction to extend the timeout
+    await this.dbService.$transaction(
+      async (tx) => {
+        // 1. Resolve all skills in parallel before running inserts
+        let resolvedSkills: { skill_id: string; order: number }[] = [];
+        if (payload.skills && payload.skills.length > 0) {
+          resolvedSkills = await Promise.all(
+            payload.skills.map(async (item) => {
+              const directSkill = await tx.skill.findUnique({
+                where: { id: item.id },
+                select: { id: true },
+              });
+              if (directSkill)
+                return { skill_id: directSkill.id, order: item.order };
 
-        if (directSkill) {
-          return directSkill.id;
+              const profileSkill = await tx.profileSkill.findUnique({
+                where: { id: item.id },
+                select: { skill_id: true },
+              });
+              if (profileSkill)
+                return { skill_id: profileSkill.skill_id, order: item.order };
+
+              throw new NotFoundException(`Skill with ID ${item.id} not found`);
+            }),
+          );
         }
 
-        const profileSkill = await tx.profileSkill.findUnique({
-          where: { id: value },
-          select: { skill_id: true },
-        });
-
-        if (profileSkill) {
-          return profileSkill.skill_id;
+        // 2. Clear old mappings and Batch Insert using createMany (Massive speed improvement)
+        if (payload.experience) {
+          await tx.resumeExperience.deleteMany({ where: { resume_id: id } });
+          if (payload.experience.length > 0) {
+            await tx.resumeExperience.createMany({
+              data: payload.experience.map((item) => ({
+                resume_id: id,
+                experience_id: item.id,
+                order: item.order,
+              })),
+            });
+          }
         }
 
-        throw new NotFoundException(`Skill with ID ${value} not found`);
-      };
-
-      // Delete existing items and create new ones with order
-      if (payload.experience) {
-        await tx.resumeExperience.deleteMany({
-          where: { resume_id: id },
-        });
-        for (const item of payload.experience) {
-          await tx.resumeExperience.create({
-            data: {
-              resume_id: id,
-              experience_id: item.id,
-              order: item.order,
-            },
-          });
+        if (payload.education) {
+          await tx.resumeEducation.deleteMany({ where: { resume_id: id } });
+          if (payload.education.length > 0) {
+            await tx.resumeEducation.createMany({
+              data: payload.education.map((item) => ({
+                resume_id: id,
+                education_id: item.id,
+                order: item.order,
+              })),
+            });
+          }
         }
-      }
 
-      if (payload.education) {
-        await tx.resumeEducation.deleteMany({
-          where: { resume_id: id },
-        });
-        for (const item of payload.education) {
-          await tx.resumeEducation.create({
-            data: {
-              resume_id: id,
-              education_id: item.id,
-              order: item.order,
-            },
-          });
+        if (payload.projects) {
+          await tx.resumeProject.deleteMany({ where: { resume_id: id } });
+          if (payload.projects.length > 0) {
+            await tx.resumeProject.createMany({
+              data: payload.projects.map((item) => ({
+                resume_id: id,
+                project_id: item.id,
+                order: item.order,
+              })),
+            });
+          }
         }
-      }
 
-      if (payload.projects) {
-        await tx.resumeProject.deleteMany({
-          where: { resume_id: id },
-        });
-        for (const item of payload.projects) {
-          await tx.resumeProject.create({
-            data: {
-              resume_id: id,
-              project_id: item.id,
-              order: item.order,
-            },
-          });
+        if (payload.skills) {
+          await tx.resumeSkill.deleteMany({ where: { resume_id: id } });
+          if (resolvedSkills.length > 0) {
+            await tx.resumeSkill.createMany({
+              data: resolvedSkills.map((item) => ({
+                resume_id: id,
+                skill_id: item.skill_id,
+                order: item.order,
+              })),
+            });
+          }
         }
-      }
 
-      if (payload.skills) {
-        await tx.resumeSkill.deleteMany({
-          where: { resume_id: id },
-        });
-        for (const item of payload.skills) {
-          const skillId = await resolveSkillId(item.id);
-          await tx.resumeSkill.create({
-            data: {
-              resume_id: id,
-              skill_id: skillId,
-              order: item.order,
-            },
-          });
+        if (payload.certifications) {
+          await tx.resumeCertification.deleteMany({ where: { resume_id: id } });
+          if (payload.certifications.length > 0) {
+            await tx.resumeCertification.createMany({
+              data: payload.certifications.map((item) => ({
+                resume_id: id,
+                certification_id: item.id,
+                order: item.order,
+              })),
+            });
+          }
         }
-      }
-
-      if (payload.certifications) {
-        await tx.resumeCertification.deleteMany({
-          where: { resume_id: id },
-        });
-        for (const item of payload.certifications) {
-          await tx.resumeCertification.create({
-            data: {
-              resume_id: id,
-              certification_id: item.id,
-              order: item.order,
-            },
-          });
-        }
-      }
-    });
+      },
+      {
+        maxWait: 5000, // Time Prisma waits to get a connection from the pool (5s)
+        timeout: 15000, // Total maximum transaction execution time limit (15s)
+      },
+    );
 
     return this.getResumeWithItems(id);
   }
@@ -245,6 +362,9 @@ export class ResumeService {
     return await this.dbService.resume.findUnique({
       where: {
         id,
+      },
+      include: {
+        Template: true,
       },
     });
   }

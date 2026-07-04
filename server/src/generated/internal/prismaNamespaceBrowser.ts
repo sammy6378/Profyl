@@ -73,7 +73,8 @@ export const ModelName = {
   ResumeCertification: 'ResumeCertification',
   CoverLetter: 'CoverLetter',
   Application: 'Application',
-  Analytics: 'Analytics'
+  Analytics: 'Analytics',
+  Template: 'Template'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -294,6 +295,7 @@ export type CertificationsScalarFieldEnum = (typeof CertificationsScalarFieldEnu
 export const ResumeScalarFieldEnum = {
   id: 'id',
   profile_id: 'profile_id',
+  template_id: 'template_id',
   name: 'name',
   slug: 'slug',
   headline: 'headline',
@@ -408,6 +410,20 @@ export const AnalyticsScalarFieldEnum = {
 } as const
 
 export type AnalyticsScalarFieldEnum = (typeof AnalyticsScalarFieldEnum)[keyof typeof AnalyticsScalarFieldEnum]
+
+
+export const TemplateScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  thumbnail: 'thumbnail',
+  is_premium: 'is_premium',
+  config: 'config',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type TemplateScalarFieldEnum = (typeof TemplateScalarFieldEnum)[keyof typeof TemplateScalarFieldEnum]
 
 
 export const SortOrder = {
